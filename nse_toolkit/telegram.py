@@ -17,6 +17,7 @@ False so the pipeline can keep going without failing.
 
 import html
 import json
+import math
 import os
 import urllib.parse
 import urllib.request
@@ -46,9 +47,9 @@ PARTICIPANTS = ["Client", "DII", "FII", "Pro"]
 GREEN, RED, NEUT = "\U0001F7E2", "\U0001F534", "⚪"  # 🟢 🔴 ⚪
 
 
-def _inr(v: float) -> str:
-    """Indian-comma number, sign preserved. '-' when None."""
-    if v is None:
+def _inr(v: float | None) -> str:
+    """Indian-comma number, sign preserved. '-' when None or NaN."""
+    if v is None or (isinstance(v, float) and math.isnan(v)):
         return "-"
     return f"{abs(int(v)):,}" if v >= 0 else f"-{abs(int(v)):,}"
 
@@ -92,20 +93,16 @@ def build_kpi_message(date: str, rows: dict) -> str:
     p = rows.get(prev_date) if prev_date else None
 
     fii_t, fii_p = t.get("FII"), (p or {}).get("FII")
-    fii_fut_net = (_chg(fii_t, fii_p, "Future Index Long")
-                   - _chg(fii_t, fii_p, "Future Index Short")) if fii_t and fii_p else None
+    fii_fut_net = (_chg(fii_t, fii_p, "Future Index Long") or 0) - (_chg(fii_t, fii_p, "Future Index Short") or 0) if fii_t and fii_p else None
 
     cl_t, cl_p = t.get("Client"), (p or {}).get("Client")
-    client_calls = (_chg(cl_t, cl_p, "Option Index Call Long")
-                    - _chg(cl_t, cl_p, "Option Index Call Short")) if cl_t and cl_p else None
+    client_calls = (_chg(cl_t, cl_p, "Option Index Call Long") or 0) - (_chg(cl_t, cl_p, "Option Index Call Short") or 0) if cl_t and cl_p else None
 
     pr_t, pr_p = t.get("Pro"), (p or {}).get("Pro")
-    pro_calls = (_chg(pr_t, pr_p, "Option Index Call Long")
-                 - _chg(pr_t, pr_p, "Option Index Call Short")) if pr_t and pr_p else None
+    pro_calls = (_chg(pr_t, pr_p, "Option Index Call Long") or 0) - (_chg(pr_t, pr_p, "Option Index Call Short") or 0) if pr_t and pr_p else None
     # Puts: net short change (short - long); writing/selling puts = bullish,
     # net long put buying = bearish protection.
-    pro_puts = (_chg(pr_t, pr_p, "Option Index Put Short")
-                - _chg(pr_t, pr_p, "Option Index Put Long")) if pr_t and pr_p else None
+    pro_puts = (_chg(pr_t, pr_p, "Option Index Put Short") or 0) - (_chg(pr_t, pr_p, "Option Index Put Long") or 0) if pr_t and pr_p else None
 
     bias = (fii_fut_net or 0) + (pro_calls or 0) + (pro_puts or 0)
     if bias > 20000:
@@ -187,7 +184,7 @@ def build_takeaways_message() -> str:
     icon = "🟢" if l >= 15 else "🔴" if l <= -15 else "🟡"
     verdict = ("Strongly Bullish" if l >= 40 else "Bullish" if l >= 15
                else "Strongly Bearish" if l <= -40 else "Bearish" if l <= -15 else "Mixed / Neutral")
-    lines = [f"{icon} <b>{verdict}</b> — Smart Money Score: <b>{'+' if l > 0 else ''}{l:g}</b>"]
+    lines = [f"{icon} <b>{verdict}</b> — Smart Money Score: <b>{'+' if l > 0 else ''}{l:.2f}</b>"]
 
     d_str = ps.get("date") or ""
     r = _days_to_monthly_expiry(d_str)
@@ -301,7 +298,7 @@ def build_table_message(title, lc, sc, date, prev, prev2, rows, icon):
         lg = _chg(rt, re_, lc)
         sh = _chg(rt, re_, sc)
         net = lg - sh if (lg is not None and sh is not None) else None
-        lines.append(f"{part:<7}{_inr(lg):>12}{_inr(sh):>12}{_inr(net):>13}")
+        lines.append(f"{part:<7}{_inr(lg):>12}{_inr(sh):>12}{_inr(net):>13}")  # type: ignore[arg-type]
     lines.append("</pre>")
     lines.append("")
     return "\n".join(lines)
@@ -332,7 +329,7 @@ def build_gross_oi_messages() -> list[str]:
             chunks.append("")
         chunks[-1] = "\n".join([chunks[-1], msg])
 
-    footer = "\n—\n📊 <b>View full dashboard:</b>"
+    footer = "\n-- 📊 <b>Analysis bu GOPAL</b> --"
     if len("\n".join(chunks) + "\n" + footer) > MAX_MSG:
         chunks.append("")
     chunks[-1] = "\n".join([chunks[-1], footer])

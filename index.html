@@ -1,531 +1,2241 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-    <title>Futures & Options — Participant Wise OI Analysis Dashboard</title>
-    <meta name="description"
-        content="Participant wise Open Interest (OI) changes dashboard for NSE Futures & Options using historical data.">
-    <!-- Favicons -->
-    <link rel="icon" type="image/png" href="favicon/favicon-96x96.png" sizes="96x96">
-    <link rel="icon" type="image/svg+xml" href="favicon/favicon.svg">
-    <link rel="shortcut icon" href="favicon/favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="favicon/apple-touch-icon.png">
-    <link rel="manifest" href="favicon/site.webmanifest">
-    <!-- Mobile Web App & Theme -->
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="F&O Dashboard">
-    <meta name="theme-color" content="#050810" media="(prefers-color-scheme: dark)">
-    <meta name="theme-color" content="#f0f4f8" media="(prefers-color-scheme: light)">
-    <style>
-
-@keyframes float{0%,to{transform:translateY(0)}50%{transform:translateY(-6px)}}@keyframes shimmer{0%{background-position:-200%0}to{background-position:200%0}}@keyframes fade-in-up{0%{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}@keyframes slide-in-left{0%{opacity:0;transform:translateX(-20px)}to{opacity:1;transform:translateX(0)}}@keyframes scale-in{0%{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}@keyframes gradient-border-spin{0%{--angle:0deg}to{--angle:360deg}}@keyframes number-pop{0%,to{transform:scale(1)}50%{transform:scale(1.08)}}@keyframes breathe{0%,to{opacity:.6}50%{opacity:1}}:root{--bg-primary:#050810;--bg-secondary:#0c1120;--bg-card:rgba(15, 23, 42, 0.75);--bg-card-solid:#0f172a;--bg-elevated:rgba(30, 41, 59, 0.6);--border-color:rgba(99, 102, 241, 0.12);--border-color-strong:rgba(99, 102, 241, 0.25);--border-dark:rgba(148, 163, 184, 0.1);--border-glow:rgba(99, 102, 241, 0.3);--text-main:#f1f5f9;--text-secondary:#cbd5e1;--text-muted:#8892b0;--text-accent:#818cf8;--color-green:#34d399;--color-green-bright:#10b981;--color-green-glow:rgba(52, 211, 153, 0.15);--color-green-bg:rgba(52, 211, 153, 0.08);--color-red:#f87171;--color-red-bright:#ef4444;--color-red-glow:rgba(248, 113, 113, 0.15);--color-red-bg:rgba(248, 113, 113, 0.08);--accent-blue:#6366f1;--accent-blue-glow:rgba(99, 102, 241, 0.2);--accent-purple:#a78bfa;--accent-amber:#fbbf24;--accent-cyan:#22d3ee;--header-bg:rgba(15, 23, 42, 0.85);--table-header-bg:rgba(30, 41, 59, 0.8);--table-border:rgba(99, 102, 241, 0.08);--table-row-hover:rgba(99, 102, 241, 0.06);--glass-bg:rgba(15, 23, 42, 0.6);--glass-border:rgba(255, 255, 255, 0.06);--glass-blur:20px;--font-sans:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;--font-mono:Menlo, Consolas, 'DejaVu Sans Mono', monospace;--shadow-sm:0 1px 3px rgba(0, 0, 0, 0.3), 0 1px 2px rgba(0, 0, 0, 0.2);--shadow-md:0 4px 12px rgba(0, 0, 0, 0.25), 0 2px 4px rgba(0, 0, 0, 0.15);--shadow-lg:0 12px 40px -8px rgba(0, 0, 0, 0.5), 0 4px 12px rgba(0, 0, 0, 0.2);--shadow-glow-blue:0 0 20px rgba(99, 102, 241, 0.15), 0 0 60px rgba(99, 102, 241, 0.05);--shadow-glow-green:0 0 20px rgba(52, 211, 153, 0.15);--shadow-glow-red:0 0 20px rgba(248, 113, 113, 0.15);--radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:24px;--ease-out:cubic-bezier(0.16, 1, 0.3, 1);--ease-spring:cubic-bezier(0.34, 1.56, 0.64, 1);--duration-fast:150ms;--duration-normal:250ms;--duration-slow:400ms}body:not(.theme-dark){--bg-primary:#f0f4f8;--bg-secondary:#e8edf4;--bg-card:rgba(255, 255, 255, 0.8);--bg-card-solid:#ffffff;--bg-elevated:rgba(241, 245, 249, 0.8);--border-color:rgba(99, 102, 241, 0.1);--border-color-strong:rgba(99, 102, 241, 0.2);--border-dark:rgba(148, 163, 184, 0.2);--border-glow:rgba(99, 102, 241, 0.25);--text-main:#0f172a;--text-secondary:#334155;--text-muted:#8892b0;--text-accent:#6366f1;--color-green:#059669;--color-green-bright:#10b981;--color-green-glow:rgba(5, 150, 105, 0.1);--color-green-bg:rgba(5, 150, 105, 0.06);--color-red:#dc2626;--color-red-bright:#ef4444;--color-red-glow:rgba(220, 38, 38, 0.1);--color-red-bg:rgba(220, 38, 38, 0.06);--header-bg:rgba(255, 255, 255, 0.9);--table-header-bg:rgba(241, 245, 249, 0.9);--table-border:rgba(148, 163, 184, 0.2);--table-row-hover:rgba(99, 102, 241, 0.04);--glass-bg:rgba(255, 255, 255, 0.7);--glass-border:rgba(0, 0, 0, 0.05);--glass-blur:20px;--shadow-sm:0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);--shadow-md:0 4px 12px rgba(0, 0, 0, 0.06), 0 2px 4px rgba(0, 0, 0, 0.03);--shadow-lg:0 12px 40px -8px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);--shadow-glow-blue:0 0 20px rgba(99, 102, 241, 0.08), 0 0 60px rgba(99, 102, 241, 0.03);--shadow-glow-green:0 0 20px rgba(5, 150, 105, 0.08);--shadow-glow-red:0 0 20px rgba(220, 38, 38, 0.08)}*,::after,::before{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}body{font-family:var(--font-sans);background:var(--bg-primary);color:var(--text-main);font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;min-height:100vh}body::before{content:"";position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse 80% 50%at 20% 40%,rgba(99,102,241,.06)0,transparent 60%),radial-gradient(ellipse 60% 40%at 80% 20%,rgba(167,139,250,.04)0,transparent 50%);pointer-events:none;z-index:0}body:not(.theme-dark)::before{background:radial-gradient(ellipse 80% 50%at 20% 40%,rgba(99,102,241,.04)0,transparent 60%),radial-gradient(ellipse 60% 40%at 80% 20%,rgba(167,139,250,.03)0,transparent 50%)}::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-track{background:var(--bg-primary, #0f0f1a)}::-webkit-scrollbar-thumb{background:var(--border-color-strong);border-radius:10px}*{-webkit-tap-highlight-color:transparent}.dashboard-left-center,.dashboard-right,.instrument-block{contain:layout style}.instrument-block{min-width:0}.table-responsive,.table-scroll-wrapper{overscroll-behavior-x:contain}::-webkit-scrollbar-thumb:hover{background:var(--accent-blue)}::selection{background:rgba(99,102,241,.3);color:var(--text-main)}.app-container{max-width:1640px;margin:0 auto;padding:16px 20px;position:relative;z-index:1}.brand-info,.top-header{display:flex;align-items:center}.top-header{flex-wrap:wrap;justify-content:space-between;background:var(--bg-card-solid);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:14px 20px;margin-bottom:12px;box-shadow:var(--shadow-sm);position:sticky;top:6px;z-index:100}.ham-tab.active::before,.top-header::after{content:"";position:absolute;border-radius:2px}.top-header::after{bottom:-1px;left:20%;right:20%;height:2px;background:linear-gradient(90deg,transparent,var(--accent-blue),transparent);opacity:.5}.brand-info{gap:10px;flex:1 1 340px;min-width:0}#btn-hamburger,.brand-logo{border-radius:var(--radius-sm)}.brand-logo{width:36px;height:36px;flex-shrink:0;object-fit:contain}.brand-text{min-width:0}.brand-text h1{font-size:16px;font-weight:700;color:var(--text-main);letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.text-blue{color:#60a5fa}.text-red{color:#f87171}.header-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.hamburger-wrap{position:relative}#btn-hamburger{font-size:16px;min-width:34px;min-height:34px;padding:5px 8px;background:0 0;border-color:transparent;transition:background .15s}#btn-hamburger:hover{background:var(--bg-elevated);border-color:var(--border-color)}.hamburger-dropdown{position:absolute;top:calc(100% + 6px);right:0;z-index:200;min-width:200px;background:var(--bg-card-solid);border:1px solid var(--border-color);border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.4);padding:4px;visibility:hidden;opacity:0;transform:translateY(-4px);transition:opacity .15s ease,transform .15s ease,visibility 0s .15s}.hamburger-dropdown.open{visibility:visible;opacity:1;transform:translateY(0);transition:opacity .15s ease,transform .15s ease}.ham-item{display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;font-size:12px;font-weight:500;color:var(--text-secondary);background:0 0;border:0;border-radius:5px;cursor:pointer;text-decoration:none;font-family:inherit;transition:background .12s;position:relative}.ham-item i{width:16px;text-align:center;font-size:13px;flex-shrink:0;opacity:.7}.ham-item:hover i{opacity:1}.ham-item:hover,.ham-tab.active{color:var(--text-main);background:var(--bg-elevated)}.ham-tab.active::before{left:0;top:4px;bottom:4px;width:2px;background:var(--accent-blue)}.ham-tab.active i{color:var(--accent-blue);opacity:1}.ham-divider{height:1px;background:var(--border-color);margin:4px 8px}.hamburger-date-section{padding:6px 8px 2px;display:flex;flex-direction:column;gap:4px}.hamburger-date-controls{display:flex;align-items:center;gap:3px}.ham-btn{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:4px;background:0 0;color:var(--text-muted);cursor:pointer;font-size:11px;transition:background .12s,color .12s;flex-shrink:0}.ham-btn:hover,.ham-select{color:var(--text-main)}.ham-select{flex:1;min-width:0;padding:4px 6px;font-size:12px;font-family:inherit;border:0;border-radius:4px;background:var(--bg-elevated);outline:0}.form-select,.ham-btn-latest,.ham-select{font-weight:600;cursor:pointer}.ham-btn-latest{width:100%;padding:4px 8px;font-size:11px;font-family:inherit;border:0;border-radius:4px;background:0 0;color:var(--accent-blue);transition:background .12s}.ham-btn-latest:hover,.ham-btn:hover{background:var(--bg-elevated)}.form-select{padding:6px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-color);font-family:var(--font-sans);font-size:13px;background:var(--bg-card-solid);color:var(--text-main);transition:all var(--duration-normal) var(--ease-out);outline:0}.form-select:hover{border-color:var(--accent-blue)}.form-select:focus{border-color:var(--accent-blue);box-shadow:0 0 0 3px var(--accent-blue-glow)}.btn{padding:7px 14px;border-radius:var(--radius-sm);font-weight:600;font-size:12px;cursor:pointer;border:1px solid transparent;transition:all var(--duration-normal) var(--ease-out);display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden}.btn:active{transform:scale(.97)}.btn-icon{padding:7px 10px;background:var(--bg-elevated);border-color:var(--border-color);color:var(--text-main);backdrop-filter:blur(10px)}.btn-icon:hover{background:var(--accent-blue-glow);border-color:var(--accent-blue);color:var(--accent-blue);box-shadow:0 0 12px rgba(99,102,241,.15)}.btn-primary{background:linear-gradient(135deg,var(--accent-blue),#818cf8);color:#fff;box-shadow:0 2px 8px rgba(99,102,241,.3)}.btn-primary:hover{box-shadow:0 4px 16px rgba(99,102,241,.4);transform:translateY(-1px)}.btn-secondary{background:var(--bg-elevated);color:var(--text-main);border-color:var(--border-color);backdrop-filter:blur(10px)}.btn-outline:hover,.btn-secondary:hover{background:var(--accent-blue-glow);border-color:var(--accent-blue);box-shadow:0 0 16px rgba(99,102,241,.12)}.btn-outline{background:0 0;border-color:var(--border-color-strong);color:var(--text-accent)}.btn-outline:hover{box-shadow:0 0 12px rgba(99,102,241,.1)}.btn-sm{padding:5px 10px;font-size:11px}.kpi-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.kpi-card{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:14px 18px;box-shadow:var(--shadow-sm);transition:all var(--duration-normal) var(--ease-out);animation:fade-in-up .5s var(--ease-out) both;position:relative;overflow:clip}.kpi-card:nth-child(1){animation-delay:.05s}.kpi-card:nth-child(2){animation-delay:.1s}.kpi-card:nth-child(3){animation-delay:.15s}.kpi-card:nth-child(4){animation-delay:.2s}.kpi-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md),var(--shadow-glow-blue);border-color:var(--border-color-strong)}.kpi-card::after{content:"";position:absolute;top:0;left:0;right:0;height:2px;border-radius:2px 2px 0 0}.kpi-card.fno-fii::after{background:linear-gradient(90deg,#6366f1,#818cf8)}.kpi-card.fno-client::after{background:linear-gradient(90deg,#34d399,#6ee7b7)}.kpi-card.fno-pro::after{background:linear-gradient(90deg,#f87171,#fca5a5)}.kpi-card.fno-sentiment::after{background:linear-gradient(90deg,#fbbf24,#fde68a)}.kpi-header{font-size:10px;text-transform:uppercase;font-weight:700;color:var(--text-muted);letter-spacing:.8px;margin-bottom:4px}.kpi-value{font-family:var(--font-mono);font-size:20px;font-weight:800;margin:2px 0;line-height:1.2;transition:color var(--duration-normal) var(--ease-out)}.kpi-sub{font-size:11px;color:var(--text-muted);font-weight:500;margin-top:2px}.tab-content{display:none}.tab-content.active{display:block;animation:fade-in-up .4s var(--ease-out) both}.dashboard-grid{display:grid;grid-template-columns:1fr;gap:16px;overflow-x:hidden}.dashboard-left-center{display:flex;flex-direction:column;gap:12px;overflow-x:hidden;min-width:0}.instrument-block{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-md);box-shadow:var(--shadow-sm);transition:all var(--duration-normal) var(--ease-out);animation:fade-in-up .5s var(--ease-out) both}.instrument-block:hover,.rules-card:hover{box-shadow:var(--shadow-md);border-color:var(--border-color-strong)}.table-scroll-wrapper{width:100%;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}.unified-table{width:100%;min-width:1200px;table-layout:fixed}.unified-table td,.unified-table th{white-space:nowrap}.unified-table thead th:nth-child(2),.unified-table thead th:nth-child(3),.unified-table thead th:nth-child(4),.unified-table thead th:nth-child(5),.unified-table thead th:nth-child(6),.unified-table thead th:nth-child(7){border-left:2px solid var(--border-color-strong)}.unified-table tbody tr:not(.total-row) td:nth-child(10),.unified-table tbody tr:not(.total-row) td:nth-child(2),.unified-table tbody tr:not(.total-row) td:nth-child(4),.unified-table tbody tr:not(.total-row) td:nth-child(6),.unified-table tbody tr:not(.total-row) td:nth-child(8),.unified-table tbody tr:not(.total-row) td:nth-child(9){border-left:2px solid var(--border-color-strong)}.block-header{background:var(--bg-elevated);color:var(--text-main);font-weight:800;padding:10px 12px;font-size:13px;border-bottom:1px solid var(--border-color);text-transform:uppercase;letter-spacing:.8px;backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;border-radius:var(--radius-md) var(--radius-md)0 0}body.theme-dark .block-header{background:rgba(30,41,59,.9);color:var(--text-main)}.block-header-text{text-align:center}.dashboard-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;border-radius:0 0 var(--radius-sm) var(--radius-sm);overflow:hidden}.dashboard-table td,.dashboard-table th{border-bottom:1px solid var(--table-border);border-right:1px solid var(--table-border)}.dashboard-table th{background:var(--table-header-bg);color:var(--text-secondary);font-weight:700;font-size:10px;padding:6px 8px;text-align:center;text-transform:uppercase;letter-spacing:.5px;backdrop-filter:blur(10px)}.dashboard-table td{padding:5px 8px;font-family:var(--font-mono);font-size:11.5px;white-space:nowrap;transition:background var(--duration-fast) var(--ease-out)}.dashboard-table td:first-child,.dashboard-table th:first-child{border-left:1px solid var(--table-border)}.dashboard-table thead tr:first-child th{border-top:1px solid var(--table-border)}.conviction-table tbody tr,.dashboard-table tbody tr{transition:all var(--duration-fast) var(--ease-out)}.dashboard-table tbody tr:hover{background:var(--table-row-hover);box-shadow:inset 0 0 0 1px var(--border-color)}.action-label,.participant-name{font-family:var(--font-sans);font-weight:700;color:var(--text-main);width:75px}.action-label{font-size:10.5px;width:105px;text-align:left;color:var(--text-secondary)}.action-val{text-align:right;font-weight:700}.pos-green,.val-green{color:var(--color-green);text-shadow:0 0 20px var(--color-green-glow)}.pos-red,.val-red{color:var(--color-red);text-shadow:0 0 20px var(--color-red-glow)}.total-row{background:linear-gradient(90deg,var(--bg-elevated),rgba(99,102,241,.05));font-weight:800;border-top:2px solid var(--border-color-strong)}.total-row td{font-family:var(--font-sans);padding:7px 8px;border-left:none}.dashboard-right{display:grid;grid-template-columns:1fr;gap:12px;min-width:0;overflow-x:hidden}@media (min-width:1201px){.dashboard-right{grid-template-columns:repeat(4,1fr)}}.rules-card{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-md);overflow:hidden;box-shadow:var(--shadow-sm);transition:all var(--duration-normal) var(--ease-out)}.card-header,.rules-header{background:var(--bg-elevated);color:var(--text-main);font-weight:800;font-size:12px;padding:12px 16px;border-bottom:1px solid var(--border-color);display:flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}.summary-table{min-width:280px}.summary-block-header{cursor:default}.summary-block-header::after{content:none}.rules-list{list-style:none;padding:12px}.rules-list li{font-size:11px;margin-bottom:6px;line-height:1.4;padding-left:12px;position:relative}.rules-list li::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;border-radius:50%;background:var(--accent-blue)}.webinar-banner{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#0f172a;padding:12px;text-align:center;font-weight:800;border-radius:var(--radius-sm)}.webinar-title{font-size:12px;text-transform:uppercase}.webinar-tagline{font-size:11px;font-style:italic;margin-top:2px}.contact-info,.disclaimer-text{padding:12px;border-top:1px solid var(--border-color)}.contact-info{font-size:11px;background:var(--bg-elevated);display:flex;flex-direction:column;gap:4px}.disclaimer-text{font-size:10px;color:var(--text-muted);line-height:1.4}.app-footer,.oc-control-bar{display:flex;justify-content:space-between;align-items:center;background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-md)}.app-footer{padding:10px 18px;margin-top:16px;font-size:11px;color:var(--text-muted);font-weight:600;animation:fade-in-up .5s var(--ease-out) .3s both}.oc-control-bar{padding:10px 16px;margin-bottom:12px;box-shadow:var(--shadow-sm)}.symbol-tabs{display:flex;gap:6px}.symbol-tab{padding:6px 14px;font-size:12px;font-weight:800;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:var(--bg-elevated);color:var(--text-main);cursor:pointer;transition:all var(--duration-normal) var(--ease-out)}.symbol-tab:hover{border-color:var(--accent-blue);color:var(--accent-blue)}.symbol-tab.active{background:linear-gradient(135deg,var(--accent-blue),#818cf8);color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(99,102,241,.3)}.charts-view-header h2,.oc-timestamp{font-size:12px;font-weight:600;color:var(--text-muted);display:flex;align-items:center;gap:6px}.oc-timestamp i{animation:breathe 2s ease-in-out infinite;color:var(--accent-blue)}.oc-metrics-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px}.oc-metric-card{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-md);padding:12px 14px;box-shadow:var(--shadow-sm);transition:all var(--duration-normal) var(--ease-out)}.text-purple{color:var(--accent-purple)}.bias-badge,.smart-money-banner{border:1px solid var(--border-color);transition:all var(--duration-normal) var(--ease-out)}.smart-money-banner{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(167,139,250,.08));border-radius:var(--radius-lg);padding:18px 24px;margin-bottom:14px;backdrop-filter:blur(var(--glass-blur));box-shadow:var(--shadow-md);animation:pulse-glow 4s ease-in-out infinite}.bias-badge{padding:6px 16px;border-radius:var(--radius-xl);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;background:var(--bg-elevated);color:var(--text-muted)}.bias-badge.bullish{background:linear-gradient(135deg,rgba(52,211,153,.15),rgba(16,185,129,.2));color:var(--color-green);border-color:rgba(52,211,153,.3);box-shadow:0 0 16px rgba(52,211,153,.15)}.bias-badge.bearish{background:linear-gradient(135deg,rgba(248,113,113,.15),rgba(239,68,68,.2));color:var(--color-red);border-color:rgba(248,113,113,.3);box-shadow:0 0 16px rgba(248,113,113,.15)}.bias-badge.neutral{background:linear-gradient(135deg,rgba(251,191,36,.15),rgba(245,158,11,.2));color:var(--accent-amber);border-color:rgba(251,191,36,.3);box-shadow:0 0 16px rgba(251,191,36,.15)}.card{background:var(--glass-bg)!important;backdrop-filter:blur(var(--glass-blur))!important;-webkit-backdrop-filter:blur(var(--glass-blur))!important;border:1px solid var(--glass-border)!important;border-radius:var(--radius-lg)!important;box-shadow:var(--shadow-sm)!important}.card h3{background:linear-gradient(135deg,var(--text-main),var(--text-accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.oc-table-section{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);transition:all var(--duration-normal) var(--ease-out);margin-bottom:16px}.oc-table-section:hover{box-shadow:var(--shadow-md)}.table-card-header{color:var(--text-main)}.legend-pills{display:flex;gap:8px}.pill{font-size:10px;font-weight:700;padding:3px 10px;border-radius:var(--radius-xl)}.pill-green{background:var(--color-green-bg);color:var(--color-green);border:1px solid rgba(52,211,153,.2)}.pill-red{background:var(--color-red-bg);color:var(--color-red);border:1px solid rgba(248,113,113,.2)}.pill-yellow{background:rgba(251,191,36,.1);color:var(--accent-amber);border:1px solid rgba(251,191,36,.2)}.pill-purple{background:rgba(167,139,250,.1);color:var(--accent-purple);border:1px solid rgba(167,139,250,.2)}.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch;padding:0}.oc-dashboard-table{width:100%;min-width:700px;border-collapse:collapse;font-size:12px}.signal-tag{font-family:var(--font-sans);font-weight:800;font-size:9.5px;padding:3px 8px;border-radius:4px;display:inline-block;letter-spacing:.3px;transition:all var(--duration-fast) var(--ease-out)}.signal-call-write{background:var(--color-red-bg);color:var(--color-red);border:1px solid rgba(248,113,113,.15)}.signal-put-write{background:var(--color-green-bg);color:var(--color-green);border:1px solid rgba(52,211,153,.15)}.signal-call-unwind{background:rgba(99,102,241,.08);color:var(--accent-blue);border:1px solid rgba(99,102,241,.15)}.signal-put-unwind{background:rgba(251,191,36,.08);color:#d97706;border:1px solid rgba(251,191,36,.15)}.signal-neutral{background:var(--bg-elevated);color:var(--text-muted);border:1px solid var(--border-color)}.font-mono{font-family:var(--font-mono)}.text-center{text-align:center}.charts-view{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:20px;animation:fade-in-up .4s var(--ease-out) both}.charts-view-header{margin-bottom:18px}.charts-view-header h2{font-size:16px;font-weight:800;gap:8px;color:var(--text-main)}.charts-view-sub{font-size:11px;color:var(--text-muted);margin-top:2px;display:block}.charts-view-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.charts-view-grid-4{grid-template-columns:1fr}.chart-card{background:var(--bg-card-solid);border:1px solid var(--border-color);border-radius:var(--radius-md);padding:16px;transition:border-color var(--duration-normal) var(--ease-out)}.chart-card:hover{border-color:var(--border-color-strong)}.chart-card-lg>div{width:100%}.chart-card h3{font-size:11px;font-weight:700;color:var(--text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:.4px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.ch-hint{font-size:9px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--text-muted);opacity:.7}.chart-card>div{width:100%;min-height:240px}.chart-card-lg>div{min-height:360px}@media (max-width:1200px){.charts-view-grid{grid-template-columns:1fr 1fr}.charts-view-grid-4{grid-template-columns:1fr}}@media (max-width:768px){.charts-view{padding:12px;border-radius:var(--radius-md)}.charts-view-grid,.charts-view-grid-4{grid-template-columns:1fr;gap:10px}.chart-card{padding:12px}.chart-card-lg>div{min-height:260px}}@media (max-width:1200px){.dashboard-right,.kpi-bar{grid-template-columns:repeat(2,1fr)}}@media (max-width:992px){.dashboard-grid{grid-template-columns:1fr!important}.smart-money-banner{flex-direction:column;align-items:flex-start;gap:12px}.banner-right{text-align:left!important}.banner-score-value{font-size:20px}.oc-control-bar{flex-direction:column;align-items:flex-start;gap:8px}.table-responsive{-webkit-overflow-scrolling:touch;scrollbar-width:thin}}@media (max-width:768px){.app-container{padding:8px 8px 24px}.top-header{position:sticky;top:6px;left:0;right:0;z-index:100;flex-direction:row;align-items:center;justify-content:space-between;gap:6px;padding:4px 8px;border-radius:var(--radius-sm);margin-bottom:8px}.brand-info{flex:1;min-width:0;gap:6px}.brand-logo{width:22px;height:22px}.brand-text h1{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.2}.header-controls{flex:none}#btn-hamburger{min-width:30px;min-height:30px;font-size:14px}.form-select{min-width:0;flex:1;font-size:16px;padding:6px 8px}.kpi-bar{grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}.kpi-card{padding:10px 12px}.kpi-header{font-size:9px;letter-spacing:.4px}.kpi-value{font-size:16px}.kpi-sub{font-size:10px}.instrument-block,.smart-money-banner{animation:none}body::before{background:radial-gradient(ellipse 80% 50%at 20% 40%,rgba(99,102,241,.04)0,transparent 60%)}.dashboard-table{font-size:11px}.dashboard-table th,.oc-dashboard-table th{font-size:9px;padding:5px 6px}.dashboard-table td{padding:4px 6px;font-size:11px}.summary-table{min-width:0}.oc-control-bar{padding:8px 12px}.oc-control-title{font-size:12px}.smart-money-banner{padding:14px 16px;border-radius:var(--radius-md)}.banner-badge-row{flex-direction:column;align-items:flex-start;gap:6px}.banner-title{font-size:12px}.banner-desc{font-size:11px}.verdict-panel-card{padding:12px;border-radius:var(--radius-md);margin-bottom:12px}.panel-heading,.table-card-header h2{font-size:12px}.breadth-grid{grid-template-columns:1fr;gap:10px;padding:10px}.oc-dashboard-table{font-size:10px;min-width:700px}.oc-dashboard-table td{padding:4px 6px;font-size:10px}.signal-tag{font-size:8px;padding:2px 6px}.table-card-header{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 12px}.table-card-body{padding:12px}.dashboard-right{grid-template-columns:1fr;margin-top:4px}.app-footer,.card-header{font-size:12px;padding:10px 12px}.app-footer{flex-direction:column;gap:4px;text-align:center;border-radius:var(--radius-md);font-size:10px;overflow-wrap:break-word;word-break:break-word}.footer-left,.footer-right{max-width:100%}.legend-pills{flex-wrap:wrap;gap:4px}.pill{font-size:9px;padding:2px 6px}}@media (max-width:480px){.app-container{padding:6px 6px 16px}.top-header{padding:3px 6px;gap:4px;border-radius:4px;margin-bottom:6px}.brand-logo{width:18px;height:18px}.brand-info{gap:4px}.brand-text h1{font-size:10px}.kpi-bar{gap:6px}.kpi-card{padding:8px 10px}.kpi-value{font-size:15px}.btn{min-height:38px;font-size:11px;padding:6px 10px}.btn-icon{min-width:38px;min-height:38px}.app-footer,.hamburger-dropdown,.instrument-block,.kpi-card,.oc-table-section,.top-header,.verdict-panel-card{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.brand-logo,.instrument-block,.kpi-card,.smart-money-banner{animation:none}.block-header{padding:10px;font-size:12px;justify-content:center}}@media (prefers-reduced-motion:reduce){*,::after,::before{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}@media (hover:none) and (pointer:coarse){.btn{min-height:44px;min-width:44px}.btn-icon{min-height:48px;min-width:48px}.form-select{min-height:44px;font-size:16px}.block-header{min-height:48px;padding:12px 14px}.instrument-block:hover,.kpi-card:hover,.verdict-panel-card:hover{transform:none;box-shadow:var(--shadow-sm)}body::before{animation:none;opacity:.5}}@media (max-height:500px) and (orientation:landscape){.top-header{flex-direction:row;align-items:center;padding:5px 10px}.brand-logo{width:22px;height:22px}.brand-text h1{font-size:11px}.header-controls{flex-direction:row;flex-wrap:nowrap}.kpi-bar{grid-template-columns:repeat(4,1fr);gap:6px}.kpi-card{padding:6px 8px}.kpi-value{font-size:14px}.app-footer{flex-direction:row;justify-content:space-between;padding:6px 12px;overflow-wrap:break-word;word-break:break-word}}.oc-control-title{font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;color:var(--text-main)}.banner-badge-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}.banner-right{text-align:right}.banner-score-label{font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:2px}.banner-score-value{font-size:24px;font-weight:900;font-family:var(--font-mono);line-height:1.2}.verdict-panel-card{background:var(--glass-bg);backdrop-filter:blur(var(--glass-blur));-webkit-backdrop-filter:blur(var(--glass-blur));border:1px solid var(--glass-border);border-radius:var(--radius-lg);padding:18px;margin-bottom:16px;box-shadow:var(--shadow-sm);transition:all var(--duration-normal) var(--ease-out)}.verdict-panel-card:hover{box-shadow:var(--shadow-md);border-color:var(--border-color-strong)}.panel-heading{font-size:14px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px;color:var(--text-main);background:linear-gradient(135deg,var(--text-main),var(--text-accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}.panel-body{display:flex;flex-direction:column;gap:10px;font-size:12px}.panel-loading{padding:20px;color:var(--text-muted)}.table-card-header{background:linear-gradient(135deg,rgba(99,102,241,.12),rgba(167,139,250,.08));padding:12px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border-color);border-radius:var(--radius-lg) var(--radius-lg)0 0}.table-card-body{padding:16px;background:var(--bg-primary);border-radius:0 0 var(--radius-lg) var(--radius-lg)}.breadth-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:14px;background:var(--bg-primary)}@media (min-width:1200px){.breadth-grid{grid-template-columns:1fr 1fr}}.breadth-table{min-width:0;width:100%}.breadth-table th{font-size:9px;padding:5px 6px}.breadth-table td{padding:4px 6px;font-size:11px}.breadth-header{font-size:11px;padding:8px 10px;gap:6px}.breadth-header-call-write{background:linear-gradient(90deg,rgba(248,113,113,.15),rgba(239,68,68,.08))!important;color:var(--color-red)!important}.breadth-header-put-write{background:linear-gradient(90deg,rgba(52,211,153,.15),rgba(16,185,129,.08))!important;color:var(--color-green)!important}.breadth-header-call-unwind{background:linear-gradient(90deg,rgba(249,115,22,.15),rgba(251,146,60,.08))!important;color:#f97316!important}.breadth-header-put-unwind{background:linear-gradient(90deg,rgba(99,102,241,.15),rgba(129,140,248,.08))!important;color:var(--accent-blue)!important}.participant-section-label{font-size:11px;font-weight:800;text-transform:uppercase;margin-bottom:2px;letter-spacing:.3px}.participant-section-label.fii{color:#3b82f6}.participant-section-label.pro{color:#a855f7}.participant-section-label.dii{color:#10b981}.participant-section-label.retail{color:#f59e0b}.participant-data-row{display:flex;justify-content:space-between;padding:6px 10px;background:var(--bg-primary);border-radius:6px;align-items:center}.participant-data-row .label{font-weight:700;color:var(--text-secondary);flex-shrink:0}.participant-data-row .value{font-family:var(--font-mono);text-align:right;margin-left:8px}.conviction-tag,.stance-badge{display:inline-block;font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:.2px;border:1px solid transparent}.stance-badge.bullish{color:var(--color-green);background:var(--color-green-bg);border-color:rgba(52,211,153,.2)}.stance-badge.bearish{color:var(--color-red);background:var(--color-red-bg);border-color:rgba(248,113,113,.2)}.stance-badge.neutral{color:var(--text-muted);background:var(--bg-elevated);border-color:var(--border-color)}.stance-badge.caution{color:var(--accent-amber);background:rgba(251,191,36,.1);border-color:rgba(251,191,36,.2)}.conviction-tag{padding:3px 8px}.conviction-tag.hard-resistance{color:#ef4444;background:rgba(248,113,113,.15);border-color:rgba(239,68,68,.25)}.conviction-tag.ce-building{color:#f97316;background:rgba(249,115,22,.12);border-color:rgba(249,115,22,.2)}.conviction-tag.ce-unwinding{color:#22c55e;background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.2)}.conviction-tag.solid-floor{color:#22c55e;background:rgba(34,197,94,.15);border-color:rgba(34,197,94,.25)}.conviction-tag.pe-building{color:#3b82f6;background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.2)}.conviction-tag.pe-unwinding{color:#ef4444;background:rgba(248,113,113,.15);border-color:rgba(239,68,68,.25)}.conviction-tag.stable{color:#a8b5c8;background:rgba(148,163,184,.08);border-color:rgba(148,163,184,.15)}.conviction-table{width:100%;min-width:900px;table-layout:fixed;border-collapse:separate;border-spacing:0;font-size:12px;border-radius:0 0 var(--radius-sm) var(--radius-sm);overflow:hidden;background:var(--bg-card-solid)}.conviction-table thead th:first-child{border-top-left-radius:var(--radius-sm)}.conviction-table thead th:last-child{border-top-right-radius:var(--radius-sm)}.conviction-table tbody tr:last-child td:first-child{border-bottom-left-radius:var(--radius-sm)}.conviction-table tbody tr:last-child td:last-child{border-bottom-right-radius:var(--radius-sm)}.conviction-table th{background:var(--table-header-bg);color:var(--text-secondary);font-weight:700;font-size:10px;padding:8px 10px;border:1px solid var(--table-border);text-align:center;text-transform:uppercase;letter-spacing:.5px;backdrop-filter:blur(10px)}.conviction-table th:nth-child(1),.conviction-table th:nth-child(2){background:rgba(248,113,113,.08);color:var(--color-red);border-bottom:2px solid rgba(248,113,113,.2)}.conviction-table th:nth-child(4){background:rgba(99,102,241,.1);color:var(--accent-blue);border-bottom:2px solid rgba(99,102,241,.2);width:110px;font-weight:800}.conviction-table th:nth-child(5),.conviction-table th:nth-child(6),.conviction-table th:nth-child(7){background:rgba(52,211,153,.08);color:var(--color-green);border-bottom:2px solid rgba(52,211,153,.2)}.conviction-table th:nth-child(3){background:rgba(248,113,113,.08);color:var(--color-red);border-bottom:2px solid rgba(248,113,113,.2)}.conviction-table td{padding:6px 10px;border:1px solid var(--table-border);font-family:var(--font-mono);font-size:11px;text-align:center;white-space:nowrap;transition:background var(--duration-fast) var(--ease-out);background:var(--bg-card-solid)}.conviction-table tbody tr:hover,.conviction-table tbody tr:hover td{background:var(--table-row-hover)}.conviction-table tbody tr td:nth-child(2),.conviction-table tbody tr td:nth-child(3),.conviction-table tbody tr td:nth-child(4),.conviction-table tbody tr td:nth-child(5),.conviction-table tbody tr td:nth-child(6),.conviction-table tbody tr td:nth-child(7),.conviction-table thead th:nth-child(2),.conviction-table thead th:nth-child(3),.conviction-table thead th:nth-child(4),.conviction-table thead th:nth-child(5),.conviction-table thead th:nth-child(6),.conviction-table thead th:nth-child(7){border-left:2px solid var(--border-color-strong)}.conviction-table tbody tr td:nth-child(2) .conviction-tag,.conviction-table tbody tr td:nth-child(6) .conviction-tag{display:inline-block;min-width:90px;text-align:center}.conviction-table tbody tr td:nth-child(4){font-weight:800;color:var(--accent-blue)}.today-subtext{margin-left:4px}.today-subtext.t-red{color:var(--color-red)}.today-subtext.t-green{color:var(--color-green)}.flow-attr,.today-subtext{font-family:var(--font-sans)}.alignment-badge{margin-right:4px}.alignment-badge.aligned{background:rgba(34,197,94,.12)}.alignment-badge.opposed{background:rgba(239,68,68,.12)}.alignment-badge.neutral{background:rgba(148,163,184,.08);border:1px solid rgba(148,163,184,.15)}.table-card-subtitle{font-size:11px;color:var(--text-muted);font-weight:600}@media (max-width:768px){.conviction-table{font-size:10px;min-width:800px}.conviction-table th{font-size:9px;padding:6px 8px}.conviction-table td{padding:4px 6px;font-size:10px}.conviction-tag{font-size:9px;padding:2px 6px}.alignment-badge{font-size:8px;padding:1px 4px}.conviction-tab{padding:6px 12px;font-size:11px}}.info-footer,.magnet-info-bar{display:flex;font-size:11px;color:var(--text-muted);background:var(--bg-card);flex-wrap:wrap}.info-footer{margin-top:6px;padding:6px 10px;border-radius:6px;border:1px solid var(--border-color);align-items:center;gap:6px}.info-footer strong{font-weight:700;color:var(--text-secondary)}.magnet-info-bar{gap:12px;font-weight:700;margin-bottom:6px;padding:4px 8px;border-radius:4px}.magnet-info-bar strong{font-weight:800}.magnet-info-bar .magnet-strike{color:#3b82f6}.magnet-info-bar .expiry-range{color:#10b981}.roll-card{padding:10px;background:var(--bg-primary);border:1px solid var(--border-color);border-radius:6px;position:relative;overflow:hidden}.roll-card.bearish::before,.roll-card.bullish::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;border-radius:3px 3px 0 0}.roll-card.bullish::before{background:linear-gradient(90deg,#34d399,#10b981)}.roll-card.bearish::before{background:linear-gradient(90deg,#f87171,#ef4444)}.roll-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}.roll-card-header .symbol-name{font-size:13px;font-weight:800;color:#2563eb}.roll-card-header .meta-info{font-size:11px;font-weight:700;color:#8b5cf6}.roll-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px}.roll-cell{background:var(--bg-card);padding:6px;border-radius:4px}.roll-cell .roll-label{color:var(--text-muted);font-weight:700;display:block}.roll-cell .roll-value{font-weight:800;display:block;margin-top:2px}.roll-cell .roll-desc{font-size:10px;color:var(--text-muted);margin-top:2px}.traps-container{max-height:140px;overflow-y:auto;margin-top:4px;padding-right:4px}.trap-badge{background:#451a03;border:1px solid #f59e0b;color:#fef3c7;padding:4px 8px;border-radius:4px;font-size:10px;font-weight:700;margin-top:4px}.retail-trap-alarm{font-size:11px;font-weight:800;padding:6px 12px;border-radius:6px;margin-top:6px;display:flex;align-items:center;gap:6px;animation:fade-in-up .4s var(--ease-out)}.retail-trap-alarm.call-trap{background:rgba(248,113,113,.12);color:#f87171;border:1px solid rgba(248,113,113,.25)}.retail-trap-alarm.put-trap{background:rgba(52,211,153,.12);color:#34d399;border:1px solid rgba(52,211,153,.25)}.retail-trap-alarm.retail-confirmation{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.25)}.conviction-index-tabs{display:flex;gap:6px;margin-bottom:8px}.conviction-tab{padding:4px 14px;font-size:11px;font-weight:800;border-radius:var(--radius-sm);border:1px solid var(--border-color);background:var(--bg-elevated);color:var(--text-muted);cursor:pointer;transition:all var(--duration-normal) var(--ease-out);font-family:inherit}.conviction-tab:hover{border-color:var(--accent-blue);color:var(--accent-blue)}.conviction-tab.active{background:linear-gradient(135deg,var(--accent-blue),#818cf8);color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(99,102,241,.3)}.skeleton-loader{background:linear-gradient(90deg,var(--bg-elevated) 25%,var(--bg-card) 50%,var(--bg-elevated) 75%);background-size:200% 100%;animation:shimmer 1.5s ease-in-out infinite;border-radius:4px;min-height:16px}.skeleton-loader.text{display:inline-block;width:60%;height:14px}.skeleton-loader.block{width:100%;height:40px;margin-bottom:8px}.retry-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;font-size:11px;font-weight:700;font-family:inherit;border-radius:var(--radius-sm);border:1px solid var(--border-color-strong);background:var(--bg-elevated);color:var(--accent-blue);cursor:pointer;transition:all var(--duration-normal) var(--ease-out);margin-top:8px}.retry-btn:hover{background:var(--accent-blue-glow);border-color:var(--accent-blue)}.flow-divergence-section{margin-top:4px}.flow-divergence-list{display:flex;flex-direction:column;gap:6px}.flow-divergence-item{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--bg-primary);border:1px solid var(--border-color);border-radius:6px;padding:8px 10px;font-size:11px;animation:fade-in-up .3s var(--ease-out)}.flow-divergence-item .divg-strike,.flow-divergence-item .divg-symbol{font-weight:800;font-family:var(--font-mono);color:var(--accent-blue);min-width:70px}.flow-divergence-item .divg-strike{color:var(--text-main);min-width:60px}.alignment-badge,.flow-divergence-item .divg-badge{font-size:9px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:.3px;text-transform:uppercase}.flow-divergence-item .divg-badge.conflict-zone{background:rgba(251,191,36,.12);color:#f59e0b;border:1px solid rgba(251,191,36,.2)}.flow-divergence-item .divg-badge.bullish-divergence{background:rgba(52,211,153,.12);color:var(--color-green);border:1px solid rgba(52,211,153,.2)}.flow-divergence-item .divg-badge.bearish-divergence,.flow-divergence-item .divg-badge.resistance-building{background:rgba(248,113,113,.12);color:var(--color-red);border:1px solid rgba(248,113,113,.2)}.flow-divergence-item .divg-badge.floor-weakening{background:rgba(99,102,241,.1);color:#818cf8;border:1px solid rgba(99,102,241,.2)}.flow-divergence-item .divg-desc{flex:1;min-width:150px;color:var(--text-muted);font-size:10.5px;line-height:1.3}.alignment-badge{display:inline-block;padding:2px 7px;border-radius:3px;letter-spacing:.2px}.alignment-badge.aligned{color:var(--color-green);background:var(--color-green-bg);border:1px solid rgba(52,211,153,.2)}.alignment-badge.opposed{color:var(--color-red);background:var(--color-red-bg);border:1px solid rgba(248,113,113,.2)}.alignment-badge.neutral{color:var(--text-muted);background:var(--bg-elevated);border:1px solid var(--border-color)}.flow-attr,.today-subtext{display:block;font-size:9px;font-weight:600;margin-top:1px}.flow-attr{color:var(--text-muted)}.today-subtext{opacity:.7;line-height:1}.today-subtext.t-red{color:#ef4444}.today-subtext.t-green{color:#34d399}.text-orange{color:#f59e0b}.commentary-header{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border-color, rgba(255,255,255,0.08))}.commentary-date{font-size:11px;color:var(--text-muted, #a8b5c8);margin-bottom:2px}.commentary-sentiment{font-size:13px;font-weight:700}.commentary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-bottom:12px}.commentary-participant{background:var(--glass-bg, rgba(255,255,255,0.03));border:1px solid var(--glass-border, rgba(255,255,255,0.07));border-radius:var(--radius-lg, 10px);overflow:hidden}.commentary-participant-header{padding:6px 10px;font-weight:700;font-size:12px;border-bottom:1px solid rgba(255,255,255,.06)}.commentary-header-fii{background:rgba(34,197,94,.08);color:#22c55e}.commentary-header-dii{background:rgba(59,130,246,.08);color:#60a5fa}.commentary-header-pro{background:rgba(168,85,247,.08);color:#a78bfa}.commentary-header-client{background:rgba(239,68,68,.08);color:#f87171}.commentary-participant-rows{padding:6px 10px;display:flex;flex-direction:column;gap:2px}.commentary-row{display:flex;justify-content:space-between;align-items:center;font-size:11px;line-height:1.6}.commentary-badge{font-weight:500}.bg-green{color:#22c55e}.bg-red{color:#ef4444}.commentary-note{padding:6px 10px;font-size:11px;color:var(--text-muted, #a8b5c8);border-top:1px solid rgba(255,255,255,.05);line-height:1.5}.commentary-takeaways{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);border-radius:var(--radius-lg, 10px);padding:10px 12px;margin-bottom:8px}.commentary-takeaways-title{font-weight:700;font-size:12px;margin-bottom:6px}.commentary-takeaways-list{display:flex;flex-direction:column;gap:4px}.commentary-takeaway-item{font-size:11px;line-height:1.5}.commentary-footer{text-align:center;font-size:11px;color:var(--text-muted, #a8b5c8);padding-top:6px;border-top:1px solid var(--border-color, rgba(255,255,255,0.06))}@media print{.btn,.top-header::after,body::before{display:none}.app-container{max-width:100%;padding:0}.instrument-block,.kpi-card{break-inside:avoid}*{backdrop-filter:none!important;animation:none!important}}
-/* ── Composited animation overrides ── */
-@keyframes pulse-glow{0%,to{opacity:.35}50%{opacity:.7}}
-.smart-money-banner{animation:pulse-glow 4s ease-in-out infinite;will-change:opacity;contain:layout style;position:relative}
-.oc-timestamp i{will-change:opacity}
-.kpi-card{will-change:transform;backface-visibility:hidden}
-.instrument-block{will-change:transform;backface-visibility:hidden}
-.rules-card,.oc-table-section,.oc-metric-card,.chart-card{backface-visibility:hidden}
-@media (max-width:480px){.smart-money-banner{animation:none}}
-/* ── Prevent CLS from async FontAwesome ── */
-i[class*=" fa-"],i[class^="fa-"]{display:inline-block;min-width:1em;text-align:center}
-.smart-money-banner{animation:pulse-glow 4s ease-in-out infinite;will-change:opacity}.kpi-card,.instrument-block{will-change:transform;backface-visibility:hidden}.rules-card,.oc-table-section,.oc-metric-card,.chart-card{backface-visibility:hidden}.icon{display:inline-block;min-width:1em;text-align:center;font-style:normal}@media (max-width:480px){.smart-money-banner{animation:none}}
-
-</style>
-</head>
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OI Analysis — Participant OI Dashboard</title>
+  <meta name="description" content="NSE participant OI analytics — FII/DII/Pro/Client futures & options positioning, institutional verdict scores, NIFTY option-chain IV and OHLC charts.">
+  <link rel="icon" type="image/svg+xml" href="favicon/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=optional" rel="stylesheet"></noscript>
+  <meta name="robots" content="index, follow">
+  <script type="application/json" id="inline-money-flow">{
+  "timestamp": "2026-08-05T02:56:22.218148+00:00",
+  "executive_summary": {
+    "bias_label": "HIGH CONFIDENCE BEARISH",
+    "smart_money_score": -61.875,
+    "action_desc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+    "score_breakdown": {
+      "fii_raw_score": -25,
+      "pro_raw_score": -25,
+      "dii_raw_score": -25,
+      "fii_weight": 1.0,
+      "pro_weight": 0.6,
+      "dii_weight": 0.4,
+      "weighted_clipped_before_adjustments": -50.0,
+      "trap_adjustment": -15,
+      "retail_confirmation_score": 0,
+      "fii_dii_modifier": 3.125,
+      "iv_modifier": 0.0
+    }
+  },
+  "participant_summary": {
+    "date": "04-08-2026",
+    "prev_date": "03-08-2026",
+    "smart_money_score": -61.875,
+    "bias_label": "HIGH CONFIDENCE BEARISH",
+    "action_desc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+    "retail_trap_alarm": "RETAIL CALL TRAP ALERT: Retail buying calls while FIIs aggressively write calls.",
+    "trap_adjustment": -15,
+    "retail_confirmation_message": null,
+    "retail_confirmation_score": 0,
+    "fii_dii_modifier": 3.125,
+    "iv_modifier_applied": 0.0,
+    "weighted_clipped_before_adjustments": -50.0,
+    "fii_fut_net_change": -2957.0,
+    "fii_fut_long_change": -844.0,
+    "fii_fut_short_change": 2113.0,
+    "fii_ce_long_change": -93462.0,
+    "fii_ce_short_change": -56995.0,
+    "fii_ce_net_short_change": 36467.0,
+    "fii_pe_long_change": -230462.0,
+    "fii_pe_short_change": -282795.0,
+    "fii_pe_net_short_change": -52333.0,
+    "fii_raw_score": -25,
+    "fii_stk_fut_net_change": -15688.0,
+    "fii_stk_fut_long_change": -3218.0,
+    "fii_stk_fut_short_change": 12470.0,
+    "fii_stk_ce_net_change": 7139.0,
+    "fii_stk_pe_net_change": -9377.0,
+    "pro_fut_net_change": -7242.0,
+    "pro_fut_long_change": 1236.0,
+    "pro_fut_short_change": 8478.0,
+    "pro_ce_long_change": -324922.0,
+    "pro_ce_short_change": -124881.0,
+    "pro_ce_net_short_change": 200041.0,
+    "pro_pe_long_change": -723717.0,
+    "pro_pe_short_change": -613733.0,
+    "pro_pe_net_short_change": 109984.0,
+    "pro_raw_score": -25,
+    "pro_stk_fut_net_change": -17934.0,
+    "pro_stk_fut_long_change": 1383.0,
+    "pro_stk_fut_short_change": 19317.0,
+    "pro_stk_ce_net_change": 100844.0,
+    "pro_stk_pe_net_change": -32836.0,
+    "dii_fut_net_change": -7816.0,
+    "dii_fut_long_change": -12156.0,
+    "dii_fut_short_change": -4340.0,
+    "dii_ce_long_change": 230.0,
+    "dii_ce_short_change": -800.0,
+    "dii_ce_net_short_change": -1030.0,
+    "dii_pe_long_change": -4225.0,
+    "dii_pe_short_change": -845.0,
+    "dii_pe_net_short_change": 3380.0,
+    "dii_raw_score": -25,
+    "dii_stk_fut_net_change": 3331.0,
+    "dii_stk_fut_long_change": 4367.0,
+    "dii_stk_fut_short_change": 1036.0,
+    "dii_stk_ce_net_change": 5202.0,
+    "dii_stk_pe_net_change": 477.0,
+    "client_ce_net_buy": 235479.0,
+    "client_pe_net_buy": 61030.0,
+    "client_ce_long_change": -776152.0,
+    "client_ce_short_change": -1011631.0,
+    "client_pe_long_change": -1809939.0,
+    "client_pe_short_change": -1870969.0,
+    "client_fut_net_change": 18015.0,
+    "client_fut_long_change": 13441.0,
+    "client_fut_short_change": -4574.0,
+    "client_stk_fut_net_change": 30291.0,
+    "client_stk_fut_long_change": 53414.0,
+    "client_stk_fut_short_change": 23123.0,
+    "client_stk_ce_net_change": -113185.0,
+    "client_stk_pe_net_change": 41736.0,
+    "fii_fut_net_carried": -153773.0,
+    "pro_fut_net_carried": -18363.0,
+    "dii_fut_net_carried": 37839.0,
+    "weights": {
+      "fii": 1.0,
+      "pro": 0.6,
+      "dii": 0.4,
+      "client": 0.0
+    }
+  },
+  "score_history": [
+    {
+      "date": "08-06-2026",
+      "prev_date": null,
+      "score": 0.0,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": 0,
+      "proRawScore": 0,
+      "diiRawScore": 0
+    },
+    {
+      "date": "09-06-2026",
+      "prev_date": "08-06-2026",
+      "score": 53.125,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 0,
+      "diiRawScore": 25
+    },
+    {
+      "date": "10-06-2026",
+      "prev_date": "09-06-2026",
+      "score": -6.914999999999999,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": -1,
+      "proRawScore": -25,
+      "diiRawScore": 23
+    },
+    {
+      "date": "11-06-2026",
+      "prev_date": "10-06-2026",
+      "score": -0.9849999999999992,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": -21,
+      "proRawScore": 25,
+      "diiRawScore": 17
+    },
+    {
+      "date": "12-06-2026",
+      "prev_date": "11-06-2026",
+      "score": 58.125,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 25,
+      "diiRawScore": 25
+    },
+    {
+      "date": "15-06-2026",
+      "prev_date": "12-06-2026",
+      "score": -46.925,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -23,
+      "diiRawScore": 25
+    },
+    {
+      "date": "16-06-2026",
+      "prev_date": "15-06-2026",
+      "score": 11.875,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": 25,
+      "proRawScore": 0,
+      "diiRawScore": -25
+    },
+    {
+      "date": "17-06-2026",
+      "prev_date": "16-06-2026",
+      "score": -10.0,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": -25,
+      "proRawScore": 25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "18-06-2026",
+      "prev_date": "17-06-2026",
+      "score": -7.0,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": 5,
+      "proRawScore": -17,
+      "diiRawScore": -16
+    },
+    {
+      "date": "19-06-2026",
+      "prev_date": "18-06-2026",
+      "score": -37.1,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": -25,
+      "proRawScore": -21,
+      "diiRawScore": 20
+    },
+    {
+      "date": "22-06-2026",
+      "prev_date": "19-06-2026",
+      "score": -14.25,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": -22,
+      "proRawScore": 25,
+      "diiRawScore": -25
+    },
+    {
+      "date": "23-06-2026",
+      "prev_date": "22-06-2026",
+      "score": -29.125,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": -17,
+      "proRawScore": -25,
+      "diiRawScore": 25
+    },
+    {
+      "date": "24-06-2026",
+      "prev_date": "23-06-2026",
+      "score": 34.0,
+      "bias": "MODERATE BULLISH",
+      "actionDesc": "Net positive institutional flows with mild Put short additions.",
+      "fiiRawScore": 4,
+      "proRawScore": 25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "25-06-2026",
+      "prev_date": "24-06-2026",
+      "score": 7.375,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": 25,
+      "proRawScore": -25,
+      "diiRawScore": -5
+    },
+    {
+      "date": "29-06-2026",
+      "prev_date": "25-06-2026",
+      "score": -45.225,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -25,
+      "diiRawScore": -19
+    },
+    {
+      "date": "30-06-2026",
+      "prev_date": "29-06-2026",
+      "score": 34.875,
+      "bias": "MODERATE BULLISH",
+      "actionDesc": "Net positive institutional flows with mild Put short additions.",
+      "fiiRawScore": 17,
+      "proRawScore": 25,
+      "diiRawScore": -25
+    },
+    {
+      "date": "01-07-2026",
+      "prev_date": "30-06-2026",
+      "score": 19.0,
+      "bias": "MODERATE BULLISH",
+      "actionDesc": "Net positive institutional flows with mild Put short additions.",
+      "fiiRawScore": 4,
+      "proRawScore": 25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "02-07-2026",
+      "prev_date": "01-07-2026",
+      "score": 67.6,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 25,
+      "diiRawScore": 24
+    },
+    {
+      "date": "03-07-2026",
+      "prev_date": "02-07-2026",
+      "score": -28.0,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": -8,
+      "proRawScore": -25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "06-07-2026",
+      "prev_date": "03-07-2026",
+      "score": 55.0,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "07-07-2026",
+      "prev_date": "06-07-2026",
+      "score": 13.290000000000001,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": 18,
+      "proRawScore": -25,
+      "diiRawScore": 21
+    },
+    {
+      "date": "08-07-2026",
+      "prev_date": "07-07-2026",
+      "score": -54.4,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -24,
+      "diiRawScore": 0
+    },
+    {
+      "date": "09-07-2026",
+      "prev_date": "08-07-2026",
+      "score": 45.0,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "10-07-2026",
+      "prev_date": "09-07-2026",
+      "score": 21.6,
+      "bias": "MODERATE BULLISH",
+      "actionDesc": "Net positive institutional flows with mild Put short additions.",
+      "fiiRawScore": 25,
+      "proRawScore": 0,
+      "diiRawScore": -16
+    },
+    {
+      "date": "13-07-2026",
+      "prev_date": "10-07-2026",
+      "score": 11.725000000000001,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": 25,
+      "proRawScore": -9,
+      "diiRawScore": -15
+    },
+    {
+      "date": "14-07-2026",
+      "prev_date": "13-07-2026",
+      "score": -25.0,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": -25,
+      "proRawScore": 0,
+      "diiRawScore": 0
+    },
+    {
+      "date": "15-07-2026",
+      "prev_date": "14-07-2026",
+      "score": -15.4,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": -25,
+      "proRawScore": 16,
+      "diiRawScore": 0
+    },
+    {
+      "date": "16-07-2026",
+      "prev_date": "15-07-2026",
+      "score": 11.925,
+      "bias": "NEUTRAL / SIDEWAYS",
+      "actionDesc": "Mixed operator signals — expecting rangebound consolidation.",
+      "fiiRawScore": 25,
+      "proRawScore": -17,
+      "diiRawScore": -15
+    },
+    {
+      "date": "17-07-2026",
+      "prev_date": "16-07-2026",
+      "score": 41.875,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 25,
+      "diiRawScore": -25
+    },
+    {
+      "date": "20-07-2026",
+      "prev_date": "17-07-2026",
+      "score": -55.0,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "21-07-2026",
+      "prev_date": "20-07-2026",
+      "score": -48.125,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -25,
+      "diiRawScore": 25
+    },
+    {
+      "date": "22-07-2026",
+      "prev_date": "21-07-2026",
+      "score": -25.0,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": -25,
+      "proRawScore": 25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "23-07-2026",
+      "prev_date": "22-07-2026",
+      "score": -16.875,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": -25,
+      "proRawScore": 25,
+      "diiRawScore": -25
+    },
+    {
+      "date": "24-07-2026",
+      "prev_date": "23-07-2026",
+      "score": 37.5,
+      "bias": "MODERATE BULLISH",
+      "actionDesc": "Net positive institutional flows with mild Put short additions.",
+      "fiiRawScore": 20,
+      "proRawScore": 25,
+      "diiRawScore": -25
+    },
+    {
+      "date": "27-07-2026",
+      "prev_date": "24-07-2026",
+      "score": 21.475,
+      "bias": "MODERATE BULLISH",
+      "actionDesc": "Net positive institutional flows with mild Put short additions.",
+      "fiiRawScore": 25,
+      "proRawScore": -9,
+      "diiRawScore": -25
+    },
+    {
+      "date": "28-07-2026",
+      "prev_date": "27-07-2026",
+      "score": -59.4,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -25,
+      "diiRawScore": -16
+    },
+    {
+      "date": "29-07-2026",
+      "prev_date": "28-07-2026",
+      "score": 41.875,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 25,
+      "diiRawScore": -25
+    },
+    {
+      "date": "30-07-2026",
+      "prev_date": "29-07-2026",
+      "score": -19.875,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": 23,
+      "proRawScore": -25,
+      "diiRawScore": -25
+    },
+    {
+      "date": "31-07-2026",
+      "prev_date": "30-07-2026",
+      "score": -19.075,
+      "bias": "MODERATE BEARISH",
+      "actionDesc": "Operators are capping upside via Call writing.",
+      "fiiRawScore": 7,
+      "proRawScore": -17,
+      "diiRawScore": -25
+    },
+    {
+      "date": "03-08-2026",
+      "prev_date": "31-07-2026",
+      "score": 55.0,
+      "bias": "HIGH CONFIDENCE BULLISH",
+      "actionDesc": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+      "fiiRawScore": 25,
+      "proRawScore": 25,
+      "diiRawScore": 0
+    },
+    {
+      "date": "04-08-2026",
+      "prev_date": "03-08-2026",
+      "score": -61.875,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -25,
+      "diiRawScore": -25,
+      "ivModifier": 0.0
+    }
+  ],
+  "verdict": {
+    "score": -61.875,
+    "bias": "HIGH CONFIDENCE BEARISH",
+    "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+    "scoreBreakdown": {
+      "fii": 1.0,
+      "pro": 0.6,
+      "dii": 0.4,
+      "client": 0.0
+    }
+  },
+  "participants": {
+    "fii": {
+      "futures": {
+        "net": -2957.0,
+        "long": -844.0,
+        "short": 2113.0,
+        "stockNet": -15688.0,
+        "stockLong": -3218.0,
+        "stockShort": 12470.0,
+        "netCarried": -153773.0
+      },
+      "options": {
+        "ce": {
+          "long": -93462.0,
+          "short": -56995.0,
+          "netShort": 36467.0
+        },
+        "pe": {
+          "long": -230462.0,
+          "short": -282795.0,
+          "netShort": -52333.0
+        },
+        "stkCeNet": 7139.0,
+        "stkPeNet": -9377.0
+      },
+      "rawScore": -25
+    },
+    "pro": {
+      "futures": {
+        "net": -7242.0,
+        "long": 1236.0,
+        "short": 8478.0,
+        "stockNet": -17934.0,
+        "stockLong": 1383.0,
+        "stockShort": 19317.0,
+        "netCarried": -18363.0
+      },
+      "options": {
+        "ce": {
+          "long": -324922.0,
+          "short": -124881.0,
+          "netShort": 200041.0
+        },
+        "pe": {
+          "long": -723717.0,
+          "short": -613733.0,
+          "netShort": 109984.0
+        },
+        "stkCeNet": 100844.0,
+        "stkPeNet": -32836.0
+      },
+      "rawScore": -25
+    },
+    "dii": {
+      "futures": {
+        "net": -7816.0,
+        "long": -12156.0,
+        "short": -4340.0,
+        "stockNet": 3331.0,
+        "stockLong": 4367.0,
+        "stockShort": 1036.0,
+        "netCarried": 37839.0
+      },
+      "options": {
+        "ce": {
+          "long": 230.0,
+          "short": -800.0,
+          "netShort": -1030.0
+        },
+        "pe": {
+          "long": -4225.0,
+          "short": -845.0,
+          "netShort": 3380.0
+        },
+        "stkCeNet": 5202.0,
+        "stkPeNet": 477.0
+      },
+      "rawScore": -25
+    },
+    "client": {
+      "futures": {
+        "net": 18015.0,
+        "long": 13441.0,
+        "short": -4574.0,
+        "stockNet": 30291.0,
+        "stockLong": 53414.0,
+        "stockShort": 23123.0,
+        "netCarried": 0
+      },
+      "options": {
+        "ce": {
+          "long": -776152.0,
+          "short": -1011631.0,
+          "netBuy": 235479.0
+        },
+        "pe": {
+          "long": -1809939.0,
+          "short": -1870969.0,
+          "netBuy": 61030.0
+        },
+        "stkCeNet": -113185.0,
+        "stkPeNet": 41736.0
+      }
+    }
+  },
+  "retail": {
+    "trapAlarm": "RETAIL CALL TRAP ALERT: Retail buying calls while FIIs aggressively write calls.",
+    "confirmationMessage": null,
+    "confirmationScore": 0,
+    "adjustment": -15
+  },
+  "weights": {
+    "fii": 1.0,
+    "pro": 0.6,
+    "dii": 0.4,
+    "client": 0.0
+  },
+  "rolls": {
+    "NIFTY": {
+      "ltp": 24614.9,
+      "expiry": "04-Aug-2026",
+      "max_pain": 24600,
+      "magnet_strike": 24600.0,
+      "expiry_range": "24,550 – 24,700",
+      "pcr_oi": 0.9166849329053529,
+      "pcr_doi": 1.0,
+      "divergence": "NEUTRAL",
+      "resistance_wall": 24650,
+      "fresh_resistance": 24650,
+      "support_wall": 24600,
+      "fresh_support": 24450,
+      "resistance_roll": "RESISTANCE ROLLED DOWN (-150 pts)",
+      "resistance_roll_type": "BEARISH",
+      "resistance_roll_desc": "Bears tightened ceiling from 24800 down to 24650 CE.",
+      "support_roll": "SUPPORT ROLLED UP (+250 pts)",
+      "support_roll_type": "BULLISH",
+      "support_roll_desc": "Bulls raised floor from 24200 up to 24450 PE.",
+      "traps_and_squeezes": [
+        {
+          "type": "CALL_SQUEEZE",
+          "strike": 24300,
+          "badge": "CALL WRITER SQUEEZE",
+          "desc": "Bears forced to cover CE at 24300 as LTP (24,614.9) crossed above."
+        },
+        {
+          "type": "CALL_SQUEEZE",
+          "strike": 24600,
+          "badge": "CALL WRITER SQUEEZE",
+          "desc": "Bears forced to cover CE at 24600 as LTP (24,614.9) crossed above."
+        }
+      ]
+    },
+    "BANKNIFTY": {
+      "ltp": 57907.2,
+      "expiry": "25-Aug-2026",
+      "max_pain": 58000,
+      "magnet_strike": 58000.0,
+      "expiry_range": "57,900 – 58,100",
+      "pcr_oi": 0.7082005380235736,
+      "pcr_doi": 0.14959843073392798,
+      "divergence": "NEUTRAL",
+      "resistance_wall": 58000,
+      "fresh_resistance": 57500,
+      "support_wall": 58000,
+      "fresh_support": 58500,
+      "resistance_roll": "RESISTANCE STABLE",
+      "resistance_roll_type": "NEUTRAL",
+      "resistance_roll_desc": "Primary ceiling holding firm at 58000 CE.",
+      "support_roll": "SUPPORT ROLLED UP (+1000 pts)",
+      "support_roll_type": "BULLISH",
+      "support_roll_desc": "Bulls raised floor from 57500 up to 58500 PE.",
+      "traps_and_squeezes": [
+        {
+          "type": "SYN_BEAR",
+          "strike": 57900,
+          "badge": "SYNTHETIC DISCOUNT",
+          "desc": "Synthetic futures (-199.3 pts). Operators are shorting futures via spread Parity."
+        }
+      ]
+    },
+    "FINNIFTY": {
+      "ltp": 26844.7,
+      "expiry": "25-Aug-2026",
+      "max_pain": 26700,
+      "magnet_strike": 26800.0,
+      "expiry_range": "26,150 – 27,550",
+      "pcr_oi": 0.7166666666666667,
+      "pcr_doi": -0.19603753910323254,
+      "divergence": "BEARISH DIVERGENCE (Operators Capping Rally)",
+      "resistance_wall": 27500,
+      "fresh_resistance": 27500,
+      "support_wall": 26200,
+      "fresh_support": 26700,
+      "resistance_roll": "RESISTANCE STABLE",
+      "resistance_roll_type": "NEUTRAL",
+      "resistance_roll_desc": "Primary ceiling holding firm at 27500 CE.",
+      "support_roll": "SUPPORT STABLE",
+      "support_roll_type": "NEUTRAL",
+      "support_roll_desc": "Primary floor holding firm at 26200 PE.",
+      "traps_and_squeezes": [
+        {
+          "type": "SYN_BEAR",
+          "strike": 26850,
+          "badge": "SYNTHETIC DISCOUNT",
+          "desc": "Synthetic futures (-74.3 pts). Operators are shorting futures via spread Parity."
+        }
+      ]
+    },
+    "MIDCPNIFTY": {
+      "ltp": 14871.5,
+      "expiry": "25-Aug-2026",
+      "max_pain": 14825,
+      "magnet_strike": 14800.0,
+      "expiry_range": "13,975 – 15,525",
+      "pcr_oi": 0.8780069906106504,
+      "pcr_doi": 1.3412754029432377,
+      "divergence": "NEUTRAL",
+      "resistance_wall": 15500,
+      "fresh_resistance": 15200,
+      "support_wall": 14000,
+      "fresh_support": 14900,
+      "resistance_roll": "RESISTANCE STABLE",
+      "resistance_roll_type": "NEUTRAL",
+      "resistance_roll_desc": "Primary ceiling holding firm at 15500 CE.",
+      "support_roll": "SUPPORT STABLE",
+      "support_roll_type": "NEUTRAL",
+      "support_roll_desc": "Primary floor holding firm at 14000 PE.",
+      "traps_and_squeezes": []
+    }
+  },
+  "breadth": {
+    "call_writing_bearish": [
+      {
+        "symbol": "BANKNIFTY",
+        "ltp": 57907.2,
+        "net_ce_doi": 30029,
+        "net_pe_doi": 11229,
+        "top_ce_write_strike": 57500,
+        "top_ce_write_doi": 4109,
+        "top_pe_write_strike": 54400,
+        "top_pe_write_doi": 2097,
+        "top_ce_unwind_strike": 56500,
+        "top_ce_unwind_doi": -1544,
+        "top_pe_unwind_strike": 57500,
+        "top_pe_unwind_doi": -2112,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "LICI",
+        "ltp": 391.3,
+        "net_ce_doi": 18128,
+        "net_pe_doi": 12950,
+        "top_ce_write_strike": 400,
+        "top_ce_write_doi": 6317,
+        "top_pe_write_strike": 380,
+        "top_pe_write_doi": 3514,
+        "top_ce_unwind_strike": 445,
+        "top_ce_unwind_doi": -838,
+        "top_pe_unwind_strike": 420,
+        "top_pe_unwind_doi": -609,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "HDFCBANK",
+        "ltp": 742,
+        "net_ce_doi": 16208,
+        "net_pe_doi": 4067,
+        "top_ce_write_strike": 750,
+        "top_ce_write_doi": 4538,
+        "top_pe_write_strike": 700,
+        "top_pe_write_doi": 1145,
+        "top_ce_unwind_strike": 900,
+        "top_ce_unwind_doi": -2051,
+        "top_pe_unwind_strike": 780,
+        "top_pe_unwind_doi": -176,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "PIDILITIND",
+        "ltp": 1620,
+        "net_ce_doi": 8911,
+        "net_pe_doi": 3179,
+        "top_ce_write_strike": 1700,
+        "top_ce_write_doi": 2151,
+        "top_pe_write_strike": 1600,
+        "top_pe_write_doi": 702,
+        "top_ce_unwind_strike": 1500,
+        "top_ce_unwind_doi": -13,
+        "top_pe_unwind_strike": 1720,
+        "top_pe_unwind_doi": 0,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "HDFCLIFE",
+        "ltp": 535.95,
+        "net_ce_doi": 6788,
+        "net_pe_doi": 2370,
+        "top_ce_write_strike": 550,
+        "top_ce_write_doi": 1961,
+        "top_pe_write_strike": 510,
+        "top_pe_write_doi": 402,
+        "top_ce_unwind_strike": 610,
+        "top_ce_unwind_doi": -17,
+        "top_pe_unwind_strike": 600,
+        "top_pe_unwind_doi": -31,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "UPL",
+        "ltp": 581.9,
+        "net_ce_doi": 6436,
+        "net_pe_doi": 2312,
+        "top_ce_write_strike": 600,
+        "top_ce_write_doi": 1723,
+        "top_pe_write_strike": 590,
+        "top_pe_write_doi": 518,
+        "top_ce_unwind_strike": 660,
+        "top_ce_unwind_doi": -173,
+        "top_pe_unwind_strike": 620,
+        "top_pe_unwind_doi": -245,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "BSE",
+        "ltp": 3618,
+        "net_ce_doi": 6055,
+        "net_pe_doi": 2525,
+        "top_ce_write_strike": 3600,
+        "top_ce_write_doi": 1357,
+        "top_pe_write_strike": 3600,
+        "top_pe_write_doi": 1084,
+        "top_ce_unwind_strike": 3400,
+        "top_ce_unwind_doi": -98,
+        "top_pe_unwind_strike": 3500,
+        "top_pe_unwind_doi": -47,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "BHARTIARTL",
+        "ltp": 1970.1,
+        "net_ce_doi": 5226,
+        "net_pe_doi": 1614,
+        "top_ce_write_strike": 1960,
+        "top_ce_write_doi": 1057,
+        "top_pe_write_strike": 1960,
+        "top_pe_write_doi": 493,
+        "top_ce_unwind_strike": 1920,
+        "top_ce_unwind_doi": -49,
+        "top_pe_unwind_strike": 1760,
+        "top_pe_unwind_doi": -15,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "DABUR",
+        "ltp": 409.65,
+        "net_ce_doi": 4241,
+        "net_pe_doi": 2137,
+        "top_ce_write_strike": 420,
+        "top_ce_write_doi": 900,
+        "top_pe_write_strike": 400,
+        "top_pe_write_doi": 591,
+        "top_ce_unwind_strike": 500,
+        "top_ce_unwind_doi": -130,
+        "top_pe_unwind_strike": 435,
+        "top_pe_unwind_doi": -28,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "IREDA",
+        "ltp": 120.35,
+        "net_ce_doi": 3057,
+        "net_pe_doi": 1322,
+        "top_ce_write_strike": 120,
+        "top_ce_write_doi": 860,
+        "top_pe_write_strike": 117.5,
+        "top_pe_write_doi": 343,
+        "top_ce_unwind_strike": 140,
+        "top_ce_unwind_doi": -31,
+        "top_pe_unwind_strike": 100,
+        "top_pe_unwind_doi": -19,
+        "alignment": "ALIGNED"
+      }
+    ],
+    "put_writing_bullish": [
+      {
+        "symbol": "LICI",
+        "ltp": 391.3,
+        "net_ce_doi": 18128,
+        "net_pe_doi": 12950,
+        "top_ce_write_strike": 400,
+        "top_ce_write_doi": 6317,
+        "top_pe_write_strike": 380,
+        "top_pe_write_doi": 3514,
+        "top_ce_unwind_strike": 445,
+        "top_ce_unwind_doi": -838,
+        "top_pe_unwind_strike": 420,
+        "top_pe_unwind_doi": -609,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "PIDILITIND",
+        "ltp": 1620,
+        "net_ce_doi": 8911,
+        "net_pe_doi": 3179,
+        "top_ce_write_strike": 1700,
+        "top_ce_write_doi": 2151,
+        "top_pe_write_strike": 1600,
+        "top_pe_write_doi": 702,
+        "top_ce_unwind_strike": 1500,
+        "top_ce_unwind_doi": -13,
+        "top_pe_unwind_strike": 1720,
+        "top_pe_unwind_doi": 0,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "KEI",
+        "ltp": 5500,
+        "net_ce_doi": 2140,
+        "net_pe_doi": 3059,
+        "top_ce_write_strike": 6000,
+        "top_ce_write_doi": 1029,
+        "top_pe_write_strike": 5400,
+        "top_pe_write_doi": 929,
+        "top_ce_unwind_strike": 5100,
+        "top_ce_unwind_doi": -366,
+        "top_pe_unwind_strike": 4500,
+        "top_pe_unwind_doi": -461,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "BSE",
+        "ltp": 3618,
+        "net_ce_doi": 6055,
+        "net_pe_doi": 2525,
+        "top_ce_write_strike": 3600,
+        "top_ce_write_doi": 1357,
+        "top_pe_write_strike": 3600,
+        "top_pe_write_doi": 1084,
+        "top_ce_unwind_strike": 3400,
+        "top_ce_unwind_doi": -98,
+        "top_pe_unwind_strike": 3500,
+        "top_pe_unwind_doi": -47,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "HDFCLIFE",
+        "ltp": 535.95,
+        "net_ce_doi": 6788,
+        "net_pe_doi": 2370,
+        "top_ce_write_strike": 550,
+        "top_ce_write_doi": 1961,
+        "top_pe_write_strike": 510,
+        "top_pe_write_doi": 402,
+        "top_ce_unwind_strike": 610,
+        "top_ce_unwind_doi": -17,
+        "top_pe_unwind_strike": 600,
+        "top_pe_unwind_doi": -31,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "GRASIM",
+        "ltp": 3138,
+        "net_ce_doi": 2814,
+        "net_pe_doi": 2367,
+        "top_ce_write_strike": 3160,
+        "top_ce_write_doi": 1182,
+        "top_pe_write_strike": 3040,
+        "top_pe_write_doi": 635,
+        "top_ce_unwind_strike": 3360,
+        "top_ce_unwind_doi": -12,
+        "top_pe_unwind_strike": 3560,
+        "top_pe_unwind_doi": -2,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "UPL",
+        "ltp": 581.9,
+        "net_ce_doi": 6436,
+        "net_pe_doi": 2312,
+        "top_ce_write_strike": 600,
+        "top_ce_write_doi": 1723,
+        "top_pe_write_strike": 590,
+        "top_pe_write_doi": 518,
+        "top_ce_unwind_strike": 660,
+        "top_ce_unwind_doi": -173,
+        "top_pe_unwind_strike": 620,
+        "top_pe_unwind_doi": -245,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "AMBER",
+        "ltp": 7395,
+        "net_ce_doi": 990,
+        "net_pe_doi": 2180,
+        "top_ce_write_strike": 7800,
+        "top_ce_write_doi": 641,
+        "top_pe_write_strike": 6600,
+        "top_pe_write_doi": 900,
+        "top_ce_unwind_strike": 7900,
+        "top_ce_unwind_doi": -49,
+        "top_pe_unwind_strike": 7500,
+        "top_pe_unwind_doi": -50,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "MIDCPNIFTY",
+        "ltp": 14871.5,
+        "net_ce_doi": 1738,
+        "net_pe_doi": 2138,
+        "top_ce_write_strike": 15200,
+        "top_ce_write_doi": 378,
+        "top_pe_write_strike": 14900,
+        "top_pe_write_doi": 508,
+        "top_ce_unwind_strike": 14700,
+        "top_ce_unwind_doi": -114,
+        "top_pe_unwind_strike": 14600,
+        "top_pe_unwind_doi": -185,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "DABUR",
+        "ltp": 409.65,
+        "net_ce_doi": 4241,
+        "net_pe_doi": 2137,
+        "top_ce_write_strike": 420,
+        "top_ce_write_doi": 900,
+        "top_pe_write_strike": 400,
+        "top_pe_write_doi": 591,
+        "top_ce_unwind_strike": 500,
+        "top_ce_unwind_doi": -130,
+        "top_pe_unwind_strike": 435,
+        "top_pe_unwind_doi": -28,
+        "alignment": "ALIGNED"
+      }
+    ],
+    "call_unwinding_bullish": [
+      {
+        "symbol": "GAIL",
+        "ltp": 175,
+        "net_ce_doi": -2396,
+        "net_pe_doi": -612,
+        "top_ce_write_strike": 190,
+        "top_ce_write_doi": 412,
+        "top_pe_write_strike": 175,
+        "top_pe_write_doi": 46,
+        "top_ce_unwind_strike": 180,
+        "top_ce_unwind_doi": -1338,
+        "top_pe_unwind_strike": 160,
+        "top_pe_unwind_doi": -207,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "JIOFIN",
+        "ltp": 265,
+        "net_ce_doi": -2186,
+        "net_pe_doi": 285,
+        "top_ce_write_strike": 265,
+        "top_ce_write_doi": 615,
+        "top_pe_write_strike": 265,
+        "top_pe_write_doi": 236,
+        "top_ce_unwind_strike": 260,
+        "top_ce_unwind_doi": -3217,
+        "top_pe_unwind_strike": 240,
+        "top_pe_unwind_doi": -179,
+        "alignment": "OPPOSED"
+      },
+      {
+        "symbol": "DIXON",
+        "ltp": 13988,
+        "net_ce_doi": -1940,
+        "net_pe_doi": 85,
+        "top_ce_write_strike": 14000,
+        "top_ce_write_doi": 193,
+        "top_pe_write_strike": 14000,
+        "top_pe_write_doi": 469,
+        "top_ce_unwind_strike": 15000,
+        "top_ce_unwind_doi": -776,
+        "top_pe_unwind_strike": 12000,
+        "top_pe_unwind_doi": -297,
+        "alignment": "OPPOSED"
+      },
+      {
+        "symbol": "HCLTECH",
+        "ltp": 1369.9,
+        "net_ce_doi": -1058,
+        "net_pe_doi": -269,
+        "top_ce_write_strike": 1540,
+        "top_ce_write_doi": 366,
+        "top_pe_write_strike": 1380,
+        "top_pe_write_doi": 67,
+        "top_ce_unwind_strike": 1520,
+        "top_ce_unwind_doi": -880,
+        "top_pe_unwind_strike": 1200,
+        "top_pe_unwind_doi": -203,
+        "alignment": "OPPOSED"
+      },
+      {
+        "symbol": "HYUNDAI",
+        "ltp": 2220,
+        "net_ce_doi": -971,
+        "net_pe_doi": -335,
+        "top_ce_write_strike": 2420,
+        "top_ce_write_doi": 21,
+        "top_pe_write_strike": 2300,
+        "top_pe_write_doi": 62,
+        "top_ce_unwind_strike": 2200,
+        "top_ce_unwind_doi": -193,
+        "top_pe_unwind_strike": 2100,
+        "top_pe_unwind_doi": -387,
+        "alignment": "OPPOSED"
+      }
+    ],
+    "put_unwinding_bearish": [
+      {
+        "symbol": "NIFTY",
+        "ltp": 24614.9,
+        "net_ce_doi": 35272,
+        "net_pe_doi": -1112666,
+        "top_ce_write_strike": 24650,
+        "top_ce_write_doi": 49257,
+        "top_pe_write_strike": 24450,
+        "top_pe_write_doi": 93643,
+        "top_ce_unwind_strike": 24800,
+        "top_ce_unwind_doi": -81764,
+        "top_pe_unwind_strike": 24200,
+        "top_pe_unwind_doi": -138543,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "BAJFINANCE",
+        "ltp": 1149,
+        "net_ce_doi": -525,
+        "net_pe_doi": -2778,
+        "top_ce_write_strike": 1150,
+        "top_ce_write_doi": 228,
+        "top_pe_write_strike": 1180,
+        "top_pe_write_doi": 23,
+        "top_ce_unwind_strike": 1200,
+        "top_ce_unwind_doi": -293,
+        "top_pe_unwind_strike": 1000,
+        "top_pe_unwind_doi": -681,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "DIVISLAB",
+        "ltp": 8378,
+        "net_ce_doi": 46,
+        "net_pe_doi": -1015,
+        "top_ce_write_strike": 9400,
+        "top_ce_write_doi": 418,
+        "top_pe_write_strike": 7300,
+        "top_pe_write_doi": 85,
+        "top_ce_unwind_strike": 8800,
+        "top_ce_unwind_doi": -288,
+        "top_pe_unwind_strike": 8000,
+        "top_pe_unwind_doi": -434,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "KPITTECH",
+        "ltp": 625.6,
+        "net_ce_doi": -699,
+        "net_pe_doi": -901,
+        "top_ce_write_strike": 660,
+        "top_ce_write_doi": 373,
+        "top_pe_write_strike": 580,
+        "top_pe_write_doi": 473,
+        "top_ce_unwind_strike": 650,
+        "top_ce_unwind_doi": -262,
+        "top_pe_unwind_strike": 600,
+        "top_pe_unwind_doi": -524,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "LTM",
+        "ltp": 4559,
+        "net_ce_doi": -66,
+        "net_pe_doi": -849,
+        "top_ce_write_strike": 4600,
+        "top_ce_write_doi": 188,
+        "top_pe_write_strike": 3500,
+        "top_pe_write_doi": 3,
+        "top_ce_unwind_strike": 5000,
+        "top_ce_unwind_doi": -234,
+        "top_pe_unwind_strike": 4600,
+        "top_pe_unwind_doi": -151,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "MUTHOOTFIN",
+        "ltp": 2870,
+        "net_ce_doi": 356,
+        "net_pe_doi": -787,
+        "top_ce_write_strike": 2900,
+        "top_ce_write_doi": 424,
+        "top_pe_write_strike": 2750,
+        "top_pe_write_doi": 86,
+        "top_ce_unwind_strike": 3200,
+        "top_ce_unwind_doi": -84,
+        "top_pe_unwind_strike": 2800,
+        "top_pe_unwind_doi": -308,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "ASHOKLEY",
+        "ltp": 172.08,
+        "net_ce_doi": 376,
+        "net_pe_doi": -629,
+        "top_ce_write_strike": 175,
+        "top_ce_write_doi": 185,
+        "top_pe_write_strike": 175,
+        "top_pe_write_doi": 65,
+        "top_ce_unwind_strike": 160,
+        "top_ce_unwind_doi": -65,
+        "top_pe_unwind_strike": 142.5,
+        "top_pe_unwind_doi": -404,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "GAIL",
+        "ltp": 175,
+        "net_ce_doi": -2396,
+        "net_pe_doi": -612,
+        "top_ce_write_strike": 190,
+        "top_ce_write_doi": 412,
+        "top_pe_write_strike": 175,
+        "top_pe_write_doi": 46,
+        "top_ce_unwind_strike": 180,
+        "top_ce_unwind_doi": -1338,
+        "top_pe_unwind_strike": 160,
+        "top_pe_unwind_doi": -207,
+        "alignment": "ALIGNED"
+      },
+      {
+        "symbol": "GVT&D",
+        "ltp": 4333.2,
+        "net_ce_doi": 1120,
+        "net_pe_doi": -564,
+        "top_ce_write_strike": 5000,
+        "top_ce_write_doi": 454,
+        "top_pe_write_strike": 4000,
+        "top_pe_write_doi": 90,
+        "top_ce_unwind_strike": 4200,
+        "top_ce_unwind_doi": -159,
+        "top_pe_unwind_strike": 3700,
+        "top_pe_unwind_doi": -485,
+        "alignment": "ALIGNED"
+      }
+    ],
+    "counts": {
+      "call_writing": 66,
+      "put_writing": 41,
+      "call_unwinding": 5,
+      "put_unwinding": 9
+    }
+  },
+  "conviction": {
+    "NIFTY": {
+      "dates": [
+        "2026-07-30",
+        "2026-07-31",
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05"
+      ],
+      "strikes": [
+        {
+          "strike": 24250,
+          "ce_oi_history": [
+            52721,
+            26176,
+            13719,
+            4760,
+            4760
+          ],
+          "pe_oi_history": [
+            71609,
+            112828,
+            103959,
+            52417,
+            52417
+          ],
+          "today_ce_doi": 4840,
+          "today_pe_doi": 25341,
+          "ce_trend_delta": -47961,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": -19192,
+          "pe_conviction": "PE UNWINDING",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "ALIGNED",
+          "ce_flow_attr": "COVERING",
+          "pe_flow_attr": "UNWINDING"
+        },
+        {
+          "strike": 24300,
+          "ce_oi_history": [
+            101749,
+            76943,
+            26359,
+            14671,
+            14671
+          ],
+          "pe_oi_history": [
+            91619,
+            151598,
+            173111,
+            65563,
+            65563
+          ],
+          "today_ce_doi": 15284,
+          "today_pe_doi": 49943,
+          "ce_trend_delta": -87078,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": -26056,
+          "pe_conviction": "PE UNWINDING",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "ALIGNED",
+          "ce_flow_attr": "COVERING",
+          "pe_flow_attr": "UNWINDING"
+        },
+        {
+          "strike": 24350,
+          "ce_oi_history": [
+            39129,
+            61412,
+            12749,
+            8355,
+            8355
+          ],
+          "pe_oi_history": [
+            19475,
+            89017,
+            102229,
+            55850,
+            55850
+          ],
+          "today_ce_doi": 12805,
+          "today_pe_doi": 10658,
+          "ce_trend_delta": -30774,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": 36375,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "COVERING",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24400,
+          "ce_oi_history": [
+            74561,
+            128121,
+            32231,
+            37277,
+            37277
+          ],
+          "pe_oi_history": [
+            23837,
+            93640,
+            170827,
+            111414,
+            111414
+          ],
+          "today_ce_doi": 16185,
+          "today_pe_doi": 9652,
+          "ce_trend_delta": -37284,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": 87577,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "COVERING",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24450,
+          "ce_oi_history": [
+            34561,
+            69100,
+            17773,
+            60506,
+            60506
+          ],
+          "pe_oi_history": [
+            4936,
+            22321,
+            87141,
+            180784,
+            180784
+          ],
+          "today_ce_doi": -14847,
+          "today_pe_doi": 2113,
+          "ce_trend_delta": 25945,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 175848,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24500,
+          "ce_oi_history": [
+            153600,
+            139694,
+            73082,
+            112106,
+            112106
+          ],
+          "pe_oi_history": [
+            17022,
+            31519,
+            191111,
+            119474,
+            119474
+          ],
+          "today_ce_doi": 47982,
+          "today_pe_doi": 2350,
+          "ce_trend_delta": -41494,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": 102452,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "COVERING",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24550,
+          "ce_oi_history": [
+            37750,
+            49224,
+            78291,
+            83206,
+            83206
+          ],
+          "pe_oi_history": [
+            2280,
+            5030,
+            126211,
+            114300,
+            114300
+          ],
+          "today_ce_doi": 12648,
+          "today_pe_doi": 1457,
+          "ce_trend_delta": 45456,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 112020,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24600,
+          "ce_oi_history": [
+            156591,
+            185155,
+            231738,
+            159349,
+            159349
+          ],
+          "pe_oi_history": [
+            4221,
+            11416,
+            177870,
+            223307,
+            223307
+          ],
+          "today_ce_doi": 45431,
+          "today_pe_doi": 493,
+          "ce_trend_delta": 2758,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 219086,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24650,
+          "ce_oi_history": [
+            59648,
+            80697,
+            114816,
+            164073,
+            164073
+          ],
+          "pe_oi_history": [
+            824,
+            1639,
+            25094,
+            26490,
+            26490
+          ],
+          "today_ce_doi": 26042,
+          "today_pe_doi": 358,
+          "ce_trend_delta": 104425,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 25666,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24700,
+          "ce_oi_history": [
+            119175,
+            141486,
+            155012,
+            117103,
+            117103
+          ],
+          "pe_oi_history": [
+            1239,
+            3132,
+            25369,
+            15891,
+            15891
+          ],
+          "today_ce_doi": 4965,
+          "today_pe_doi": -474,
+          "ce_trend_delta": -2072,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": 14652,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 24750,
+          "ce_oi_history": [
+            29989,
+            59973,
+            94987,
+            59769,
+            59769
+          ],
+          "pe_oi_history": [
+            463,
+            616,
+            7135,
+            3560,
+            3560
+          ],
+          "today_ce_doi": 1067,
+          "today_pe_doi": -42,
+          "ce_trend_delta": 29780,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 3097,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 24800,
+          "ce_oi_history": [
+            75801,
+            105074,
+            179659,
+            97895,
+            97895
+          ],
+          "pe_oi_history": [
+            1032,
+            1348,
+            7468,
+            4385,
+            4385
+          ],
+          "today_ce_doi": 18413,
+          "today_pe_doi": 157,
+          "ce_trend_delta": 22094,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 3353,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 24850,
+          "ce_oi_history": [
+            25065,
+            33750,
+            66214,
+            59681,
+            59681
+          ],
+          "pe_oi_history": [
+            111,
+            312,
+            937,
+            1014,
+            1014
+          ],
+          "today_ce_doi": 6755,
+          "today_pe_doi": -14,
+          "ce_trend_delta": 34616,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 903,
+          "pe_conviction": "STABLE",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "NEUTRAL",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 24900,
+          "ce_oi_history": [
+            39942,
+            58007,
+            86730,
+            67432,
+            67432
+          ],
+          "pe_oi_history": [
+            330,
+            543,
+            1161,
+            1242,
+            1242
+          ],
+          "today_ce_doi": -6752,
+          "today_pe_doi": -51,
+          "ce_trend_delta": 27490,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 912,
+          "pe_conviction": "STABLE",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "NEUTRAL",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 24950,
+          "ce_oi_history": [
+            15533,
+            21315,
+            39071,
+            24417,
+            24417
+          ],
+          "pe_oi_history": [
+            52,
+            208,
+            419,
+            763,
+            763
+          ],
+          "today_ce_doi": -2589,
+          "today_pe_doi": 32,
+          "ce_trend_delta": 8884,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 711,
+          "pe_conviction": "STABLE",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "NEUTRAL",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        }
+      ]
+    },
+    "BANKNIFTY": {
+      "dates": [
+        "2026-07-30",
+        "2026-07-31",
+        "2026-08-03",
+        "2026-08-04",
+        "2026-08-05"
+      ],
+      "strikes": [
+        {
+          "strike": 57200,
+          "ce_oi_history": [
+            5700,
+            5830,
+            2803,
+            2747,
+            2747
+          ],
+          "pe_oi_history": [
+            4906,
+            5461,
+            4316,
+            4356,
+            4356
+          ],
+          "today_ce_doi": 99,
+          "today_pe_doi": -2265,
+          "ce_trend_delta": -2953,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": -550,
+          "pe_conviction": "PE UNWINDING",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "ALIGNED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 57300,
+          "ce_oi_history": [
+            6804,
+            8367,
+            4148,
+            3892,
+            3892
+          ],
+          "pe_oi_history": [
+            4099,
+            4866,
+            3319,
+            3034,
+            3034
+          ],
+          "today_ce_doi": 775,
+          "today_pe_doi": 300,
+          "ce_trend_delta": -2912,
+          "ce_conviction": "CE UNWINDING",
+          "pe_trend_delta": -1065,
+          "pe_conviction": "PE UNWINDING",
+          "ce_alignment": "OPPOSED",
+          "pe_alignment": "ALIGNED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 57400,
+          "ce_oi_history": [
+            3551,
+            5307,
+            3351,
+            4432,
+            4432
+          ],
+          "pe_oi_history": [
+            1786,
+            2627,
+            2798,
+            3117,
+            3117
+          ],
+          "today_ce_doi": -931,
+          "today_pe_doi": -162,
+          "ce_trend_delta": 881,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 1331,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 57500,
+          "ce_oi_history": [
+            16705,
+            20830,
+            17752,
+            21861,
+            21861
+          ],
+          "pe_oi_history": [
+            12207,
+            12571,
+            17386,
+            15274,
+            15274
+          ],
+          "today_ce_doi": 1759,
+          "today_pe_doi": 982,
+          "ce_trend_delta": 5156,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 3067,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 57600,
+          "ce_oi_history": [
+            2326,
+            2371,
+            4027,
+            5375,
+            5375
+          ],
+          "pe_oi_history": [
+            961,
+            1158,
+            2669,
+            2993,
+            2993
+          ],
+          "today_ce_doi": 330,
+          "today_pe_doi": 1,
+          "ce_trend_delta": 3049,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 2032,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 57700,
+          "ce_oi_history": [
+            2637,
+            2602,
+            6307,
+            9377,
+            9377
+          ],
+          "pe_oi_history": [
+            704,
+            634,
+            3201,
+            3787,
+            3787
+          ],
+          "today_ce_doi": 473,
+          "today_pe_doi": -32,
+          "ce_trend_delta": 6740,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 3083,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 57800,
+          "ce_oi_history": [
+            3748,
+            3137,
+            8409,
+            11343,
+            11343
+          ],
+          "pe_oi_history": [
+            616,
+            728,
+            4456,
+            3837,
+            3837
+          ],
+          "today_ce_doi": 848,
+          "today_pe_doi": 11,
+          "ce_trend_delta": 7595,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 3221,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 57900,
+          "ce_oi_history": [
+            3168,
+            3011,
+            3855,
+            5155,
+            5155
+          ],
+          "pe_oi_history": [
+            4856,
+            2075,
+            3016,
+            3301,
+            3301
+          ],
+          "today_ce_doi": 748,
+          "today_pe_doi": 781,
+          "ce_trend_delta": 1987,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": -1555,
+          "pe_conviction": "PE UNWINDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "ALIGNED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 58000,
+          "ce_oi_history": [
+            70848,
+            71782,
+            73938,
+            77145,
+            77145
+          ],
+          "pe_oi_history": [
+            43747,
+            43850,
+            51730,
+            52298,
+            52298
+          ],
+          "today_ce_doi": 2474,
+          "today_pe_doi": -34,
+          "ce_trend_delta": 6297,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 8551,
+          "pe_conviction": "SOLID FLOOR",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "RETAIL HEDGING"
+        },
+        {
+          "strike": 58100,
+          "ce_oi_history": [
+            3917,
+            3250,
+            3555,
+            3939,
+            3939
+          ],
+          "pe_oi_history": [
+            276,
+            340,
+            1253,
+            1337,
+            1337
+          ],
+          "today_ce_doi": -251,
+          "today_pe_doi": 10,
+          "ce_trend_delta": 22,
+          "ce_conviction": "STABLE",
+          "pe_trend_delta": 1061,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "NEUTRAL",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 58200,
+          "ce_oi_history": [
+            2589,
+            2752,
+            2678,
+            3983,
+            3983
+          ],
+          "pe_oi_history": [
+            324,
+            465,
+            989,
+            1248,
+            1248
+          ],
+          "today_ce_doi": -117,
+          "today_pe_doi": -6,
+          "ce_trend_delta": 1394,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 924,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 58300,
+          "ce_oi_history": [
+            2051,
+            2692,
+            2124,
+            2336,
+            2336
+          ],
+          "pe_oi_history": [
+            464,
+            421,
+            547,
+            1283,
+            1283
+          ],
+          "today_ce_doi": 187,
+          "today_pe_doi": -33,
+          "ce_trend_delta": 285,
+          "ce_conviction": "STABLE",
+          "pe_trend_delta": 819,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "NEUTRAL",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 58400,
+          "ce_oi_history": [
+            1625,
+            1761,
+            1629,
+            2129,
+            2129
+          ],
+          "pe_oi_history": [
+            266,
+            333,
+            405,
+            488,
+            488
+          ],
+          "today_ce_doi": 125,
+          "today_pe_doi": -1,
+          "ce_trend_delta": 504,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 222,
+          "pe_conviction": "STABLE",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "NEUTRAL",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 58500,
+          "ce_oi_history": [
+            13829,
+            16124,
+            15824,
+            19045,
+            19045
+          ],
+          "pe_oi_history": [
+            5053,
+            5071,
+            6066,
+            7520,
+            7520
+          ],
+          "today_ce_doi": 372,
+          "today_pe_doi": 73,
+          "ce_trend_delta": 5216,
+          "ce_conviction": "HARD RESISTANCE",
+          "pe_trend_delta": 2467,
+          "pe_conviction": "PE BUILDING",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "OPPOSED",
+          "ce_flow_attr": "FII WRITING",
+          "pe_flow_attr": "--"
+        },
+        {
+          "strike": 58600,
+          "ce_oi_history": [
+            1713,
+            2009,
+            2273,
+            2436,
+            2436
+          ],
+          "pe_oi_history": [
+            79,
+            107,
+            175,
+            235,
+            235
+          ],
+          "today_ce_doi": 676,
+          "today_pe_doi": -2,
+          "ce_trend_delta": 723,
+          "ce_conviction": "CE BUILDING",
+          "pe_trend_delta": 156,
+          "pe_conviction": "STABLE",
+          "ce_alignment": "ALIGNED",
+          "pe_alignment": "NEUTRAL",
+          "ce_flow_attr": "--",
+          "pe_flow_attr": "--"
+        }
+      ]
+    }
+  },
+  "divergence": [
+    {
+      "symbol": "NIFTY",
+      "strike": 24000,
+      "type": "BULLISH_DIVERGENCE",
+      "signal": "FII bearish but CE unwinding",
+      "desc": "FII writing calls (36,467) yet CE unwinding at 24000 (-9,350). Local short squeeze — opposes macro view."
+    },
+    {
+      "symbol": "NIFTY",
+      "strike": 24200,
+      "type": "BULLISH_DIVERGENCE",
+      "signal": "FII bearish but CE unwinding",
+      "desc": "FII writing calls (36,467) yet CE unwinding at 24200 (-13,337). Local short squeeze — opposes macro view."
+    },
+    {
+      "symbol": "NIFTY",
+      "strike": 24250,
+      "type": "BULLISH_DIVERGENCE",
+      "signal": "FII bearish but CE unwinding",
+      "desc": "FII writing calls (36,467) yet CE unwinding at 24250 (-8,959). Local short squeeze — opposes macro view."
+    },
+    {
+      "symbol": "NIFTY",
+      "strike": 24300,
+      "type": "BULLISH_DIVERGENCE",
+      "signal": "FII bearish but CE unwinding",
+      "desc": "FII writing calls (36,467) yet CE unwinding at 24300 (-11,688). Local short squeeze — opposes macro view."
+    },
+    {
+      "symbol": "NIFTY",
+      "strike": 24450,
+      "type": "CONFLICT_ZONE",
+      "signal": "CE + PE both building",
+      "desc": "Both Calls (+42,733) and Puts (+93,643) building at 24450. Major battle zone — expect high volatility."
+    },
+    {
+      "symbol": "NIFTY",
+      "strike": 24500,
+      "type": "RESISTANCE_BUILDING",
+      "signal": "Price above yet CE building",
+      "desc": "LTP 24,614.9 > 24500 but CE OI building (+39,024). Smart money adding resistance above — rally cap imminent?"
+    },
+    {
+      "symbol": "NIFTY",
+      "strike": 24600,
+      "type": "BULLISH_DIVERGENCE",
+      "signal": "FII bearish but CE unwinding",
+      "desc": "FII writing calls (36,467) yet CE unwinding at 24600 (-72,389). Local short squeeze — opposes macro view."
+    },
+    {
+      "symbol": "NIFTY",
+      "strike": 24700,
+      "type": "BULLISH_DIVERGENCE",
+      "signal": "FII bearish but CE unwinding",
+      "desc": "FII writing calls (36,467) yet CE unwinding at 24700 (-37,909). Local short squeeze — opposes macro view."
+    }
+  ],
+  "stock_count": 213
+}</script>
+  <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "NSE OI Dashboard — HIGH CONFIDENCE BULLISH",
+  "description": "FII (and, to a lesser extent, Pro/DII) desks are aggressively covering Call shorts and building Put floors.",
+  "datePublished": "2026-08-03",
+  "articleSection": "Financial Markets > India > NSE",
+  "articleBody": "Smart Money Score: 55.0 | Bias: HIGH CONFIDENCE BULLISH | FII Futures Net: 22,297 | Date: 03-08-2026",
+  "keywords": "NSE, FII, DII, Pro, Client, Open Interest, Option Chain, NIFTY",
+  "publisher": {
+    "@type": "Organization",
+    "name": "NFOD"
+  }
+}</script>
+  <link rel="stylesheet" href="styles.css">
 <body class="theme-dark">
-    <div class="app-container">
-
-        <!-- Top Header & Branding Bar -->
-        <header class="top-header">
-            <div class="brand-info">
-                <img class="brand-logo" src="favicon/favicon.svg" alt="F&O Dashboard">
-                <div class="brand-text">
-                    <h1>OI Analysis</h1>
-                </div>
-            </div>
-
-            <!-- Controls: Hamburger Menu (Date Changer inside) -->
-            <div class="header-controls">
-                <div class="hamburger-wrap">
-                    <button id="btn-hamburger" class="btn btn-icon" title="Menu" aria-label="Menu">
-                        <i class="icon">☰</i>
-                    </button>
-                    <div class="hamburger-dropdown" id="hamburger-dropdown">
-
-                        <!-- Date Changer inside Hamburger -->
-                        <div class="hamburger-date-section">
-                            <div class="hamburger-date-controls">
-                                <button id="btn-prev-date" class="ham-btn" title="Previous Date">
-                                    <i class="icon">◀</i>
-                                </button>
-                                <select id="date-select" class="ham-select">
-                                    <option value="">Loading dates...</option>
-                                </select>
-                                <button id="btn-next-date" class="ham-btn" title="Next Date">
-                                    <i class="icon">▶</i>
-                                </button>
-                            </div>
-                            <button id="btn-latest-date" class="ham-btn-latest">Latest</button>
-                        </div>
-
-                        <div class="ham-divider"></div>
-
-                        <button class="ham-item ham-tab active" id="tab-participant-gross">
-                            <i class="icon">👥</i> Gross OI
-                        </button>
-                        <button class="ham-item ham-tab" id="tab-money-flow">
-                            <i class="icon">▤</i> Money Flow
-                        </button>
-                        <button class="ham-item ham-tab" id="tab-charts">
-                            <i class="icon">📈</i> Charts
-                        </button>
-
-                        <button class="ham-item" id="hamburger-theme">
-                            <i class="icon">🌙</i> Theme
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- Container 1: Gross Participant View -->
-        <div id="view-participant-gross" class="tab-content active">
-
-            <!-- KPI Summary Cards Bar -->
-            <section class="kpi-bar">
-                <div class="kpi-card fno-fii">
-                    <div class="kpi-header">FII Index Futures (Net)</div>
-                    <div class="kpi-value pos-green" id="kpi-fii-futures">10,783</div>
-                    <div class="kpi-sub" id="kpi-fii-futures-action">FII Net Buyers Today</div>
-                </div>
-                <div class="kpi-card fno-client">
-                    <div class="kpi-header">Client Index Calls (Net Today)</div>
-                    <div class="kpi-value pos-red" id="kpi-client-calls">-1,80,398</div>
-                    <div class="kpi-sub" id="kpi-client-calls-action">Retail Sold Net Calls</div>
-                </div>
-                <div class="kpi-card fno-pro">
-                    <div class="kpi-header">Pro Index Calls (Net Today)</div>
-                    <div class="kpi-value pos-green" id="kpi-pro-calls">90,014</div>
-                    <div class="kpi-sub" id="kpi-pro-calls-action">Pro Desk Bought Calls</div>
-                </div>
-                <div class="kpi-card fno-sentiment">
-                    <div class="kpi-header">Institutional Bias</div>
-                    <div class="kpi-value pos-green" id="kpi-bias">BULLISH</div>
-                    <div class="kpi-sub" id="kpi-bias-sub">Smart Money Buying</div>
-                </div>
-            </section>
-
-            <!-- Dashboard Main Grid Layout -->
-            <main class="dashboard-grid">
-
-                <!-- Left & Center Column: F&O Instruments & Carried Positions -->
-                <div class="dashboard-left-center">
-
-                    <!-- 1. Index Futures Block -->
-                    <div class="instrument-block" id="block-index-futures">
-                        <div class="block-header">
-                            <span class="block-header-text">Index Futures</span>
-                        </div>
-                        <div class="table-scroll-wrapper">
-                            <table class="dashboard-table unified-table">
-                                <thead>
-                                    <tr>
-                                        <th>Participant</th>
-                                        <th colspan="2">Longs</th>
-                                        <th colspan="2">Shorts</th>
-                                        <th colspan="2">Net Today</th>
-                                        <th id="th-fut-today">Today</th>
-                                        <th id="th-fut-1day">1D Ago</th>
-                                        <th id="th-fut-2day">2D Ago</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- 2. Index Call Block -->
-                    <div class="instrument-block" id="block-index-calls">
-                        <div class="block-header">
-                            <span class="block-header-text">Index Calls</span>
-                        </div>
-                        <div class="table-scroll-wrapper">
-                            <table class="dashboard-table unified-table">
-                                <thead>
-                                    <tr>
-                                        <th>Participant</th>
-                                        <th colspan="2">Longs</th>
-                                        <th colspan="2">Shorts</th>
-                                        <th colspan="2">Net Today</th>
-                                        <th class="th-call-today">Today</th>
-                                        <th class="th-call-1day">1D Ago</th>
-                                        <th class="th-call-2day">2D Ago</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- 3. Index Put Block -->
-                    <div class="instrument-block" id="block-index-puts">
-                        <div class="block-header">
-                            <span class="block-header-text">Index Puts</span>
-                        </div>
-                        <div class="table-scroll-wrapper">
-                            <table class="dashboard-table unified-table">
-                                <thead>
-                                    <tr>
-                                        <th>Participant</th>
-                                        <th colspan="2">Longs</th>
-                                        <th colspan="2">Shorts</th>
-                                        <th colspan="2">Net Today</th>
-                                        <th class="th-put-today">Today</th>
-                                        <th class="th-put-1day">1D Ago</th>
-                                        <th class="th-put-2day">2D Ago</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- 4. Stock Futures Block -->
-                    <div class="instrument-block" id="block-stock-futures">
-                        <div class="block-header">
-                            <span class="block-header-text">Stock Futures</span>
-                        </div>
-                        <div class="table-scroll-wrapper">
-                            <table class="dashboard-table unified-table">
-                                <thead>
-                                    <tr>
-                                        <th>Participant</th>
-                                        <th colspan="2">Longs</th>
-                                        <th colspan="2">Shorts</th>
-                                        <th colspan="2">Net Today</th>
-                                        <th class="th-stkfut-today">Today</th>
-                                        <th class="th-stkfut-1day">1D Ago</th>
-                                        <th class="th-stkfut-2day">2D Ago</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- 5. Stock Calls Block -->
-                    <div class="instrument-block" id="block-stock-calls">
-                        <div class="block-header">
-                            <span class="block-header-text">Stock Calls</span>
-                        </div>
-                        <div class="table-scroll-wrapper">
-                            <table class="dashboard-table unified-table">
-                                <thead>
-                                    <tr>
-                                        <th>Participant</th>
-                                        <th colspan="2">Longs</th>
-                                        <th colspan="2">Shorts</th>
-                                        <th colspan="2">Net Today</th>
-                                        <th class="th-stkcall-today">Today</th>
-                                        <th class="th-stkcall-1day">1D Ago</th>
-                                        <th class="th-stkcall-2day">2D Ago</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <!-- 6. Stock Puts Block -->
-                    <div class="instrument-block" id="block-stock-puts">
-                        <div class="block-header">
-                            <span class="block-header-text">Stock Puts</span>
-                        </div>
-                        <div class="table-scroll-wrapper">
-                            <table class="dashboard-table unified-table">
-                                <thead>
-                                    <tr>
-                                        <th>Participant</th>
-                                        <th colspan="2">Longs</th>
-                                        <th colspan="2">Shorts</th>
-                                        <th colspan="2">Net Today</th>
-                                        <th class="th-stkput-today">Today</th>
-                                        <th class="th-stkput-1day">1D Ago</th>
-                                        <th class="th-stkput-2day">2D Ago</th>
-                                    </tr>
-                                </thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                </div>
-
-                <!-- Right Column: Positions Bought / Sold Today Summary -->
-                <div class="dashboard-right" id="positions-summary-list">
-                    <!-- Populated dynamically by JS — 4 separate tables by participant -->
-                </div>
-
-            </main>
-
-            <!-- Key Takeaways (from Smart Money Analysis) -->
-            <div id="gross-oi-takeaways" style="display:none; margin-top:14px;">
-                <div class="commentary-takeaways">
-                    <div class="commentary-takeaways-title"><i class="icon">✓</i> Key Takeaways</div>
-                    <div class="commentary-takeaways-list" id="gross-oi-takeaways-list"></div>
-                </div>
-            </div>
-        </div><!-- End view-participant-gross -->
-
-        <!-- Container 2: Institutional Verdict & Market Breadth View -->
-        <div id="view-money-flow" class="tab-content">
-
-            <!-- Control Bar with Timestamp -->
-            <section class="oc-control-bar">
-                <div class="oc-control-title">
-                    <i class="icon text-blue">🏛</i>
-                    <span>INSTITUTIONAL FO VERDICT & MARKET BREADTH</span>
-                </div>
-                <div class="oc-timestamp" id="oc-last-updated">
-                    <i class="icon">🕐</i> Last Analyzed: <span>Loading...</span>
-                </div>
-            </section>
-
-            <!-- Panel 1: Executive Market Verdict Banner -->
-            <section class="smart-money-banner" id="verdict-executive-banner">
-                <div class="banner-left">
-                    <div class="banner-badge-row">
-                        <span class="bias-badge" id="verdict-bias-badge">LOADING</span>
-                        <div class="banner-title" id="verdict-title">Cross-Correlating FII FDCP + Strike OI
-                            Time-Series...</div>
-                    </div>
-                    <div class="banner-desc" id="verdict-desc">Analyzing operator positioning across indices and 215 F&O
-                        stocks.</div>
-                    <div id="retail-trap-alarm" style="display:none;"></div>
-                </div>
-                <div class="banner-right">
-                    <div class="banner-score-label">Smart Money Score</div>
-                    <div class="banner-score-value" id="verdict-score">--</div>
-                </div>
-            </section>
-
-            <!-- Panel 3: Index Roll Intelligence, Magnet Strike & Traps -->
-            <div class="verdict-panel-card">
-                <h3 class="panel-heading">
-                    <i class="icon text-blue">🧲</i> Index Rolls, Magnet Strike & Expiry Targets
-                </h3>
-                <div id="verdict-index-rolls" class="panel-body">
-                    <div class="text-center panel-loading">Loading Index Rolls...</div>
-                </div>
-            </div>
-
-            <!-- Panel 2: FII & Pro Options Stance -->
-            <div class="verdict-panel-card">
-                <h3 class="panel-heading">
-                    <i class="icon text-purple">🥷</i> FII & Pro Daily Positioning Shift
-                </h3>
-                <div id="verdict-fii-stance" class="panel-body">
-                    <div class="text-center panel-loading">Loading FII Stance...</div>
-                </div>
-            </div>
-
-            <!-- Panel 4: Multi-Day Strike Conviction Matrix -->
-            <section class="oc-table-section">
-                <div class="table-card">
-                    <div class="table-card-header">
-                        <h2><i class="icon">▣</i> Multi-Day Strike Conviction Matrix (5-Day OI Shift)</h2>
-                        <div class="table-card-subtitle">Multi-Session Accumulation vs Noise</div>
-                    </div>
-                    <div class="table-card-body">
-                        <div class="conviction-index-tabs">
-                            <button class="conviction-tab active" data-symbol="NIFTY">NIFTY</button>
-                            <button class="conviction-tab" data-symbol="BANKNIFTY">BANKNIFTY</button>
-                        </div>
-                        <div class="table-scroll-wrapper">
-                            <table class="conviction-table">
-                                <thead>
-                                    <tr>
-                                        <th>CE Flow</th>
-                                        <th>CE Conviction</th>
-                                        <th>Call OI 5D / Today</th>
-                                        <th>Strike</th>
-                                        <th>Put OI 5D / Today</th>
-                                        <th>PE Conviction</th>
-                                        <th>PE Flow</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="multiday-conviction-body">
-                                    <tr>
-                                        <td colspan="7" class="text-center">Loading Multi-Day Conviction Data...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Panel 4b: Flow Divergence Table -->
-            <section class="oc-table-section" id="flow-divergence-section" style="display:none;">
-                <div class="table-card">
-                    <div class="table-card-header">
-                        <h2><i class="icon">⚡</i> Flow Divergence — Strike-Level Conflicts</h2>
-                        <div class="table-card-subtitle">Where institutional flow opposes strike OI movement</div>
-                    </div>
-                    <div class="table-card-body">
-                        <div id="flow-divergence-body" class="flow-divergence-section">
-                            <div class="text-center panel-loading">Analyzing flow divergences...</div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Panel 5: All 215 Stocks F&O Breadth -->
-            <section class="oc-table-section">
-                <div class="table-card">
-                    <div class="table-card-header">
-                        <h2><i class="icon">○</i> Market Breadth — Top Stock Options Activity (All 215
-                            Stocks)</h2>
-                        <div class="table-card-subtitle">Operators Writing vs Unwinding</div>
-                    </div>
-
-                    <!-- Breadth grid: 4 columns on large screens, styled like summary tables -->
-                    <div class="breadth-grid">
-                        <div class="instrument-block summary-block">
-                            <div class="block-header breadth-header breadth-header-call-write"><i class="icon">⬇</i> Fresh Call Write (Capping Upside)</div>
-                            <div class="table-scroll-wrapper">
-                                <table class="dashboard-table summary-table breadth-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Symbol</th>
-                                            <th>LTP</th>
-                                            <th>Top Strike</th>
-                                            <th>CE ΔOI</th>
-                                            <th>Flow</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="breadth-call-writing-body">
-                                        <tr><td colspan="5" class="text-center">Loading...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="instrument-block summary-block">
-                            <div class="block-header breadth-header breadth-header-put-write"><i class="icon">⬆</i> Fresh Put Write (Defending Floor)</div>
-                            <div class="table-scroll-wrapper">
-                                <table class="dashboard-table summary-table breadth-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Symbol</th>
-                                            <th>LTP</th>
-                                            <th>Top Strike</th>
-                                            <th>PE ΔOI</th>
-                                            <th>Flow</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="breadth-put-writing-body">
-                                        <tr><td colspan="5" class="text-center">Loading...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="instrument-block summary-block">
-                            <div class="block-header breadth-header breadth-header-call-unwind"><i class="icon">📈</i> Call Unwind (Short Squeeze)</div>
-                            <div class="table-scroll-wrapper">
-                                <table class="dashboard-table summary-table breadth-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Symbol</th>
-                                            <th>LTP</th>
-                                            <th>Top Strike</th>
-                                            <th>CE ΔOI</th>
-                                            <th>Flow</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="breadth-call-unwind-body">
-                                        <tr><td colspan="5" class="text-center">Loading...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="instrument-block summary-block">
-                            <div class="block-header breadth-header breadth-header-put-unwind"><i class="icon">📉</i> Put Unwind (Floor Breakdown)</div>
-                            <div class="table-scroll-wrapper">
-                                <table class="dashboard-table summary-table breadth-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Symbol</th>
-                                            <th>LTP</th>
-                                            <th>Top Strike</th>
-                                            <th>PE ΔOI</th>
-                                            <th>Flow</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="breadth-put-unwind-body">
-                                        <tr><td colspan="5" class="text-center">Loading...</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </section>
-
-        </div><!-- End view-money-flow -->
-
-        <!-- Container 3: Charts View -->
-        <div id="view-charts" class="tab-content">
-            <section class="charts-view">
-                <div class="charts-view-header">
-                    <h2><i class="icon">📈</i> Participant Activity Charts</h2>
-                    <span class="charts-view-sub">Historical trends across all instruments</span>
-                </div>
-                <div class="charts-view-grid charts-view-grid-4">
-                    <div class="chart-card chart-card-lg">
-                        <h3>FII Call & Put Holding <span class="ch-hint">+ NIFTY candles</span></h3>
-                        <div id="ch-fii-options"></div>
-                    </div>
-                    <div class="chart-card chart-card-lg">
-                        <h3>DII Call & Put Holding <span class="ch-hint">+ NIFTY candles</span></h3>
-                        <div id="ch-dii-options"></div>
-                    </div>
-                    <div class="chart-card chart-card-lg">
-                        <h3>Pro Call & Put Holding <span class="ch-hint">+ NIFTY candles</span></h3>
-                        <div id="ch-pro-options"></div>
-                    </div>
-                    <div class="chart-card chart-card-lg">
-                        <h3>Client Call & Put Holding <span class="ch-hint">+ NIFTY candles</span></h3>
-                        <div id="ch-client-options"></div>
-                    </div>
-                </div>
-            </section>
-        </div>
-
-        <!-- Footer -->
-        <footer class="app-footer">
-            <div class="footer-left">
-                <span>Gopal Das</span>
-            </div>
-            <div class="footer-right">
-                <span id="footer-date-info">Date: --</span> &nbsp;|&nbsp; <span>NFD Participant OI Engine
-                    v2.0</span>
-            </div>
-        </footer>
-
+  <header id="header" class="app-header">
+    <div class="brand">
+      <span class="brand-mark"></span>
+      <div class="brand-text">
+        <h1>OI Analysis</h1>
+        <span class="brand-sub">Participant OI · Institutional Verdicts</span>
+      </div>
     </div>
-
-    <!-- Deferred scripts — loaded after parse -->
-    <script src="app.js?v=3.1" defer></script>
+    <div class="header-center" id="date-nav"></div>
+    <div class="header-right">
+      <button id="btn-theme" class="btn btn-icon" aria-label="Toggle theme">◐</button>
+      <button id="btn-menu" class="btn btn-icon" aria-label="Menu">☰</button>
+      <div id="menu-popover" class="menu-popover" hidden></div>
+    </div>
+  </header>
+  <main class="app-main">
+    <section id="view-gross" class="view active"><!-- PRERENDER:gross --><div class="noscript-fallback"><section class="kpi-bar"><div class="kpi-card"><div class="kpi-header">FII Index Futures (Net)</div><div class="kpi-value pos-down">-2,957</div></div><div class="kpi-card"><div class="kpi-header">Client Index Calls (Net)</div><div class="kpi-value pos-up">2,35,479</div></div><div class="kpi-card"><div class="kpi-header">Pro Index Calls (Net)</div><div class="kpi-value pos-down">-2,00,041</div></div><div class="kpi-card"><div class="kpi-header">Institutional Bias</div><div class="kpi-value pos-down">BEARISH</div><div class="kpi-sub">Score -93014</div></div></section><main class="dash-grid"><div class="main-col"><div class="instrument-block"><div class="block-header">Index Futures</div><div class="table-scroll"><table class="data-table oi-table"><colgroup><col class="col-participant"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-spark"></colgroup><thead><tr><th class="sticky-col-first">Participant</th><th colspan="2">Longs</th><th colspan="2">Shorts</th><th colspan="2">Net Today</th><th>Today</th><th>1D Ago</th><th>2D Ago</th><th>Trend</th></tr></thead><tbody><tr><td class="sticky-col-first participant">Client</td><td class="action-label pos-up">Added</td><td class="pos-up">13,441</td><td class="action-label pos-up">Closed</td><td class="pos-up">-4,574</td><td class="action-label pos-up">Bought</td><td class="pos-up">18,015</td><td class="pos-up">1,34,297</td><td class="pos-up">1,16,282</td><td class="pos-up">1,27,924</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">DII</td><td class="action-label pos-down">Closed</td><td class="pos-down">-12,156</td><td class="action-label pos-up">Closed</td><td class="pos-up">-4,340</td><td class="action-label pos-down">Sold</td><td class="pos-down">-7,816</td><td class="pos-up">37,839</td><td class="pos-up">45,655</td><td class="pos-up">45,207</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">FII</td><td class="action-label pos-down">Closed</td><td class="pos-down">-844</td><td class="action-label pos-down">Added</td><td class="pos-down">2,113</td><td class="action-label pos-down">Sold</td><td class="pos-down">-2,957</td><td class="pos-down">-1,53,773</td><td class="pos-down">-1,50,816</td><td class="pos-down">-1,73,113</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">Pro</td><td class="action-label pos-up">Added</td><td class="pos-up">1,236</td><td class="action-label pos-down">Added</td><td class="pos-down">8,478</td><td class="action-label pos-down">Sold</td><td class="pos-down">-7,242</td><td class="pos-down">-18,363</td><td class="pos-down">-11,121</td><td class="pos-down">-18</td><td class="spark-cell">—</td></tr></tbody></table></div></div> <div class="instrument-block"><div class="block-header">Index Calls</div><div class="table-scroll"><table class="data-table oi-table"><colgroup><col class="col-participant"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-spark"></colgroup><thead><tr><th class="sticky-col-first">Participant</th><th colspan="2">Longs</th><th colspan="2">Shorts</th><th colspan="2">Net Today</th><th>Today</th><th>1D Ago</th><th>2D Ago</th><th>Trend</th></tr></thead><tbody><tr><td class="sticky-col-first participant">Client</td><td class="action-label pos-down">Closed</td><td class="pos-down">-7,76,152</td><td class="action-label pos-up">Closed</td><td class="pos-up">-10,11,631</td><td class="action-label pos-up">Bought</td><td class="pos-up">2,35,479</td><td class="pos-up">1,77,805</td><td class="pos-down">-57,674</td><td class="pos-up">24,116</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">DII</td><td class="action-label pos-up">Added</td><td class="pos-up">230</td><td class="action-label pos-up">Closed</td><td class="pos-up">-800</td><td class="action-label pos-up">Bought</td><td class="pos-up">1,030</td><td class="pos-up">5,270</td><td class="pos-up">4,240</td><td class="pos-up">4,495</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">FII</td><td class="action-label pos-down">Closed</td><td class="pos-down">-93,462</td><td class="action-label pos-up">Closed</td><td class="pos-up">-56,995</td><td class="action-label pos-down">Sold</td><td class="pos-down">-36,467</td><td class="pos-down">-1,64,997</td><td class="pos-down">-1,28,530</td><td class="pos-down">-1,84,525</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">Pro</td><td class="action-label pos-down">Closed</td><td class="pos-down">-3,24,922</td><td class="action-label pos-up">Closed</td><td class="pos-up">-1,24,881</td><td class="action-label pos-down">Sold</td><td class="pos-down">-2,00,041</td><td class="pos-down">-18,078</td><td class="pos-up">1,81,963</td><td class="pos-up">1,55,914</td><td class="spark-cell">—</td></tr></tbody></table></div></div> <div class="instrument-block"><div class="block-header">Index Puts</div><div class="table-scroll"><table class="data-table oi-table"><colgroup><col class="col-participant"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-spark"></colgroup><thead><tr><th class="sticky-col-first">Participant</th><th colspan="2">Longs</th><th colspan="2">Shorts</th><th colspan="2">Net Today</th><th>Today</th><th>1D Ago</th><th>2D Ago</th><th>Trend</th></tr></thead><tbody><tr><td class="sticky-col-first participant">Client</td><td class="action-label pos-down">Closed</td><td class="pos-down">-18,09,939</td><td class="action-label pos-up">Closed</td><td class="pos-up">-18,70,969</td><td class="action-label pos-up">Bought</td><td class="pos-up">61,030</td><td class="pos-down">-5,00,002</td><td class="pos-down">-5,61,032</td><td class="pos-down">-6,87,620</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">DII</td><td class="action-label pos-down">Closed</td><td class="pos-down">-4,225</td><td class="action-label pos-up">Closed</td><td class="pos-up">-845</td><td class="action-label pos-down">Sold</td><td class="pos-down">-3,380</td><td class="pos-up">48,525</td><td class="pos-up">51,905</td><td class="pos-up">52,700</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">FII</td><td class="action-label pos-down">Closed</td><td class="pos-down">-2,30,462</td><td class="action-label pos-up">Closed</td><td class="pos-up">-2,82,795</td><td class="action-label pos-up">Bought</td><td class="pos-up">52,333</td><td class="pos-up">4,85,728</td><td class="pos-up">4,33,395</td><td class="pos-up">4,53,770</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">Pro</td><td class="action-label pos-down">Closed</td><td class="pos-down">-7,23,717</td><td class="action-label pos-up">Closed</td><td class="pos-up">-6,13,733</td><td class="action-label pos-down">Sold</td><td class="pos-down">-1,09,984</td><td class="pos-down">-34,252</td><td class="pos-up">75,732</td><td class="pos-up">1,81,150</td><td class="spark-cell">—</td></tr></tbody></table></div></div> <div class="instrument-block"><div class="block-header">Stock Futures</div><div class="table-scroll"><table class="data-table oi-table"><colgroup><col class="col-participant"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-spark"></colgroup><thead><tr><th class="sticky-col-first">Participant</th><th colspan="2">Longs</th><th colspan="2">Shorts</th><th colspan="2">Net Today</th><th>Today</th><th>1D Ago</th><th>2D Ago</th><th>Trend</th></tr></thead><tbody><tr><td class="sticky-col-first participant">Client</td><td class="action-label pos-up">Added</td><td class="pos-up">53,414</td><td class="action-label pos-down">Added</td><td class="pos-down">23,123</td><td class="action-label pos-up">Bought</td><td class="pos-up">30,291</td><td class="pos-up">28,80,689</td><td class="pos-up">28,50,398</td><td class="pos-up">28,47,521</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">DII</td><td class="action-label pos-up">Added</td><td class="pos-up">4,367</td><td class="action-label pos-down">Added</td><td class="pos-down">1,036</td><td class="action-label pos-up">Bought</td><td class="pos-up">3,331</td><td class="pos-down">-39,19,592</td><td class="pos-down">-39,22,923</td><td class="pos-down">-39,39,708</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">FII</td><td class="action-label pos-down">Closed</td><td class="pos-down">-3,218</td><td class="action-label pos-down">Added</td><td class="pos-down">12,470</td><td class="action-label pos-down">Sold</td><td class="pos-down">-15,688</td><td class="pos-up">6,27,538</td><td class="pos-up">6,43,226</td><td class="pos-up">6,44,463</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">Pro</td><td class="action-label pos-up">Added</td><td class="pos-up">1,383</td><td class="action-label pos-down">Added</td><td class="pos-down">19,317</td><td class="action-label pos-down">Sold</td><td class="pos-down">-17,934</td><td class="pos-up">4,11,365</td><td class="pos-up">4,29,299</td><td class="pos-up">4,47,724</td><td class="spark-cell">—</td></tr></tbody></table></div></div> <div class="instrument-block"><div class="block-header">Stock Calls</div><div class="table-scroll"><table class="data-table oi-table"><colgroup><col class="col-participant"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-spark"></colgroup><thead><tr><th class="sticky-col-first">Participant</th><th colspan="2">Longs</th><th colspan="2">Shorts</th><th colspan="2">Net Today</th><th>Today</th><th>1D Ago</th><th>2D Ago</th><th>Trend</th></tr></thead><tbody><tr><td class="sticky-col-first participant">Client</td><td class="action-label pos-up">Added</td><td class="pos-up">1,64,212</td><td class="action-label pos-down">Added</td><td class="pos-down">51,027</td><td class="action-label pos-up">Bought</td><td class="pos-up">1,13,185</td><td class="pos-up">7,50,226</td><td class="pos-up">6,37,041</td><td class="pos-up">5,63,611</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">DII</td><td class="action-label pos-down">Closed</td><td class="pos-down">-954</td><td class="action-label pos-down">Added</td><td class="pos-down">4,248</td><td class="action-label pos-down">Sold</td><td class="pos-down">-5,202</td><td class="pos-down">-2,23,203</td><td class="pos-down">-2,18,001</td><td class="pos-down">-1,80,983</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">FII</td><td class="action-label pos-up">Added</td><td class="pos-up">10,444</td><td class="action-label pos-down">Added</td><td class="pos-down">17,583</td><td class="action-label pos-down">Sold</td><td class="pos-down">-7,139</td><td class="pos-down">-87,962</td><td class="pos-down">-80,823</td><td class="pos-down">-73,941</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">Pro</td><td class="action-label pos-up">Added</td><td class="pos-up">2,101</td><td class="action-label pos-down">Added</td><td class="pos-down">1,02,945</td><td class="action-label pos-down">Sold</td><td class="pos-down">-1,00,844</td><td class="pos-down">-4,39,061</td><td class="pos-down">-3,38,217</td><td class="pos-down">-3,08,687</td><td class="spark-cell">—</td></tr></tbody></table></div></div> <div class="instrument-block"><div class="block-header">Stock Puts</div><div class="table-scroll"><table class="data-table oi-table"><colgroup><col class="col-participant"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-label"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-value"><col class="col-spark"></colgroup><thead><tr><th class="sticky-col-first">Participant</th><th colspan="2">Longs</th><th colspan="2">Shorts</th><th colspan="2">Net Today</th><th>Today</th><th>1D Ago</th><th>2D Ago</th><th>Trend</th></tr></thead><tbody><tr><td class="sticky-col-first participant">Client</td><td class="action-label pos-up">Added</td><td class="pos-up">16,621</td><td class="action-label pos-down">Added</td><td class="pos-down">58,357</td><td class="action-label pos-down">Sold</td><td class="pos-down">-41,736</td><td class="pos-down">-2,61,175</td><td class="pos-down">-2,19,439</td><td class="pos-down">-2,45,403</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">DII</td><td class="action-label pos-up">Added</td><td class="pos-up">75</td><td class="action-label pos-down">Added</td><td class="pos-down">552</td><td class="action-label pos-down">Sold</td><td class="pos-down">-477</td><td class="pos-up">29,619</td><td class="pos-up">30,096</td><td class="pos-up">31,346</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">FII</td><td class="action-label pos-up">Added</td><td class="pos-up">18,783</td><td class="action-label pos-down">Added</td><td class="pos-down">9,406</td><td class="action-label pos-up">Bought</td><td class="pos-up">9,377</td><td class="pos-up">1,07,294</td><td class="pos-up">97,917</td><td class="pos-up">93,348</td><td class="spark-cell">—</td></tr><tr><td class="sticky-col-first participant">Pro</td><td class="action-label pos-up">Added</td><td class="pos-up">51,687</td><td class="action-label pos-down">Added</td><td class="pos-down">18,851</td><td class="action-label pos-up">Bought</td><td class="pos-up">32,836</td><td class="pos-up">1,24,262</td><td class="pos-up">91,426</td><td class="pos-up">1,20,709</td><td class="spark-cell">—</td></tr></tbody></table></div></div></div><div class="right-rail"><div class="rail-title">Today's Action</div><div class="instrument-block rail-card"><div class="block-header">Client</div><table class="data-table compact rail-table"><colgroup><col class="col-inst"><col class="col-act"><col class="col-val"></colgroup><tr><th scope="row" class="action-label">Index Futures</th><td class="pos-up">Bought</td><td class="pos-up">18,015</td></tr><tr><th scope="row" class="action-label">Index Calls</th><td class="pos-up">Bought</td><td class="pos-up">2,35,479</td></tr><tr><th scope="row" class="action-label">Index Puts</th><td class="pos-up">Bought</td><td class="pos-up">61,030</td></tr><tr><th scope="row" class="action-label">Stock Futures</th><td class="pos-up">Bought</td><td class="pos-up">30,291</td></tr><tr><th scope="row" class="action-label">Stock Calls</th><td class="pos-up">Bought</td><td class="pos-up">1,13,185</td></tr><tr><th scope="row" class="action-label">Stock Puts</th><td class="pos-down">Sold</td><td class="pos-down">-41,736</td></tr></table></div><div class="instrument-block rail-card"><div class="block-header">DII</div><table class="data-table compact rail-table"><colgroup><col class="col-inst"><col class="col-act"><col class="col-val"></colgroup><tr><th scope="row" class="action-label">Index Futures</th><td class="pos-down">Sold</td><td class="pos-down">-7,816</td></tr><tr><th scope="row" class="action-label">Index Calls</th><td class="pos-up">Bought</td><td class="pos-up">1,030</td></tr><tr><th scope="row" class="action-label">Index Puts</th><td class="pos-down">Sold</td><td class="pos-down">-3,380</td></tr><tr><th scope="row" class="action-label">Stock Futures</th><td class="pos-up">Bought</td><td class="pos-up">3,331</td></tr><tr><th scope="row" class="action-label">Stock Calls</th><td class="pos-down">Sold</td><td class="pos-down">-5,202</td></tr><tr><th scope="row" class="action-label">Stock Puts</th><td class="pos-down">Sold</td><td class="pos-down">-477</td></tr></table></div><div class="instrument-block rail-card"><div class="block-header">FII</div><table class="data-table compact rail-table"><colgroup><col class="col-inst"><col class="col-act"><col class="col-val"></colgroup><tr><th scope="row" class="action-label">Index Futures</th><td class="pos-down">Sold</td><td class="pos-down">-2,957</td></tr><tr><th scope="row" class="action-label">Index Calls</th><td class="pos-down">Sold</td><td class="pos-down">-36,467</td></tr><tr><th scope="row" class="action-label">Index Puts</th><td class="pos-up">Bought</td><td class="pos-up">52,333</td></tr><tr><th scope="row" class="action-label">Stock Futures</th><td class="pos-down">Sold</td><td class="pos-down">-15,688</td></tr><tr><th scope="row" class="action-label">Stock Calls</th><td class="pos-down">Sold</td><td class="pos-down">-7,139</td></tr><tr><th scope="row" class="action-label">Stock Puts</th><td class="pos-up">Bought</td><td class="pos-up">9,377</td></tr></table></div><div class="instrument-block rail-card"><div class="block-header">Pro</div><table class="data-table compact rail-table"><colgroup><col class="col-inst"><col class="col-act"><col class="col-val"></colgroup><tr><th scope="row" class="action-label">Index Futures</th><td class="pos-down">Sold</td><td class="pos-down">-7,242</td></tr><tr><th scope="row" class="action-label">Index Calls</th><td class="pos-down">Sold</td><td class="pos-down">-2,00,041</td></tr><tr><th scope="row" class="action-label">Index Puts</th><td class="pos-down">Sold</td><td class="pos-down">-1,09,984</td></tr><tr><th scope="row" class="action-label">Stock Futures</th><td class="pos-down">Sold</td><td class="pos-down">-17,934</td></tr><tr><th scope="row" class="action-label">Stock Calls</th><td class="pos-down">Sold</td><td class="pos-down">-1,00,844</td></tr><tr><th scope="row" class="action-label">Stock Puts</th><td class="pos-up">Bought</td><td class="pos-up">32,836</td></tr></table></div></div></main><div class="takeaways"><div class="takeaways-title">Key Takeaways</div><div class="takeaway-item">🔴 <strong>Strongly Bearish</strong> — Smart Money Score: <strong>-61.875</strong></div><div class="takeaway-item">📅 Trading Session: 04-08-2026</div><div class="takeaway-item">🔴 RETAIL CALL TRAP ALERT: Retail buying calls while FIIs aggressively write calls.</div></div></div><!-- /PRERENDER:gross --></section>
+    <section id="view-verdict" class="view"><!-- PRERENDER:verdict --><div class="noscript-fallback"><section class="verdict-banner"><div class="banner-left"><div class="banner-row"><span class="badge bearish">HIGH CONFIDENCE BEARISH</span><span class="banner-title">INSTITUTIONAL MARKET VERDICT</span></div><p class="banner-desc">FIIs are adding heavy Call shorts while unwinding Put support.</p></div><div class="banner-right"><div class="score-label">Smart Money Score</div><div class="verdict-gauge pos-down">-61.88</div></div></section><div class="instrument-block"><div class="block-header">FII & Pro Daily Positioning Shift</div><div class="panel-body"><div class="section-label fii">FII (Institutional)</div><div class="stat-row"><span class="stat-label">Call Options Stance</span><span class="stat-value mono pos-up">36,467</span></div><div class="stat-row"><span class="stat-label">Put Options Stance</span><span class="stat-value mono pos-down">-52,333</span></div><div class="stat-row"><span class="stat-label">Futures Net Shift</span><span class="stat-value mono pos-down">-2,957</span></div><div class="section-label pro">Pro Desk & Retail</div><div class="stat-row"><span class="stat-label">Pro Call Net-Short</span><span class="stat-value mono pos-up">2,00,041</span></div><div class="stat-row"><span class="stat-label">Pro Put Net-Short</span><span class="stat-value mono pos-up">1,09,984</span></div><div class="stat-row"><span class="stat-label">Retail Net Calls</span><span class="stat-value mono pos-up">2,35,479</span></div><div class="section-label dii">DII (Domestic)</div><div class="stat-row"><span class="stat-label">DII Call Shift</span><span class="stat-value mono pos-down">-1,030</span></div><div class="stat-row"><span class="stat-label">DII Put Shift</span><span class="stat-value mono pos-up">3,380</span></div><div class="stat-row"><span class="stat-label">DII Futures Net</span><span class="stat-value mono pos-down">-7,816</span></div></div></div></div><!-- /PRERENDER:verdict --></section>
+    <section id="view-charts" class="view"></section>
+  </main>
+  <footer class="app-footer">
+    <span>Gopal Das</span>
+    <span id="footer-date">Date: --</span>
+    <span>NFD Participant OI Engine v3.0</span>
+  </footer>
+  <div id="debug-log" hidden></div>
+  <script defer src="lib/utils.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="lib/sparkline.js"></script>
+  <script defer src="lib/calendar.js"></script>
+  <script defer src="views/gross.js"></script>
+  <script defer src="views/verdict.js"></script>
+  <script defer src="views/charts.js"></script>
+  <script defer src="app.js"></script>
 </body>
-
 </html>
